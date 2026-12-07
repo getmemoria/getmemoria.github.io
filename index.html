@@ -598,6 +598,16 @@ textarea { min-height: 260px; resize: vertical; line-height: 1.6; }
           <button class="btn ghost small" id="aiStop" hidden>Arrêter</button>
           <span class="small muted" id="aiMsg">Claude lit le PDF de ton cours (surlignages en priorité) et ta fiche, et en tire des cartes.</span>
         </div>
+        <div id="fcImport">
+          <button class="btn" id="fcOpen" type="button">✨ Créer mes flashcards avec l'IA</button>
+          <div class="linkbox" id="fcBox" hidden style="margin-top:8px">
+            <p class="small" style="margin:0"><strong>1.</strong> Copie la consigne. <strong>2.</strong> Colle-la dans Claude ou ChatGPT (gratuits) et ajoute le PDF de ton cours. <strong>3.</strong> Colle sa réponse ici.</p>
+            <div class="row"><button class="btn primary small" id="fcCopy" type="button">Copier la consigne</button><span class="saved" id="fcCopied" hidden>Copiée ✓</span></div>
+            <textarea id="fcText" rows="6" placeholder="Q : Combien de cavités a le cœur ?&#10;R : Quatre : 2 oreillettes et 2 ventricules."></textarea>
+            <div class="row"><button class="btn primary small" id="fcAdd" type="button">Ajouter ces cartes</button><button class="btn ghost small" id="fcClose" type="button">Fermer</button></div>
+            <span class="small" id="fcMsg" role="status"></span>
+          </div>
+        </div>
         <div class="list" id="cardList"></div>
         <form class="cardform" id="addCardForm">
           <label for="newQ" class="small muted">Nouvelle carte</label>
@@ -1144,6 +1154,56 @@ textarea { min-height: 260px; resize: vertical; line-height: 1.6; }
     });
   }
   const curCh = () => state.chapters.find(c => c.id === current.chapterId);
+  // ---------- Flashcards par l'IA de l'étudiant (gratuit) ----------
+  function fcPrompt(ch) {
+    const fiche = (ch.fiche || "").trim();
+    return `Je révise le cours « ${ch.title} »${subOf(ch).name !== "?" ? ` (${subOf(ch).name})` : ""}. Je t'envoie le PDF de mon cours${fiche ? " et ma fiche ci-dessous" : ""}.
+Crée-moi entre 10 et 20 flashcards pour l'apprendre.
+
+Règles :
+- Concentre-toi d'abord sur les passages surlignés : c'est ce que j'ai jugé important.
+- Une seule notion par carte. Question courte et précise, réponse en une ou deux phrases maximum.
+- N'invente rien : utilise seulement ce qui est dans le cours.
+- Réponds UNIQUEMENT dans ce format, sans rien d'autre :
+
+Q : la question
+R : la réponse
+
+Q : la question suivante
+R : sa réponse${fiche ? `
+
+Ma fiche :
+${fiche.slice(0, 6000)}` : ""}`;
+  }
+  function parseCards(text) {
+    const out = []; let q = null;
+    text.split(/\r?\n/).forEach(raw => {
+      const line = raw.trim().replace(/^[-*•]\s+/, "").replace(/\*\*/g, "");
+      let m;
+      if ((m = line.match(/^(?:Q|Question)\s*\d*\s*[:.)-]\s*(.+)$/i))) q = m[1].trim();
+      else if ((m = line.match(/^(?:R|A|Réponse|Reponse|Answer)\s*\d*\s*[:.)-]\s*(.+)$/i)) && q) { out.push({ q: q.slice(0, 300), a: m[1].trim().slice(0, 600) }); q = null; }
+      else if (line && out.length && !q && !/^(Q|R)\s*:/i.test(line) && out[out.length - 1].a.length < 550) out[out.length - 1].a += " " + line; // réponse sur plusieurs lignes
+    });
+    return out;
+  }
+  $("fcOpen").onclick = () => { $("fcBox").hidden = false; $("fcOpen").hidden = true; $("fcMsg").textContent = ""; };
+  $("fcClose").onclick = () => { $("fcBox").hidden = true; $("fcOpen").hidden = false; };
+  $("fcCopy").onclick = async () => {
+    const ch = curCh(); if (!ch) return; const t = fcPrompt(ch);
+    try { await navigator.clipboard.writeText(t); }
+    catch (e) { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (e2) {} ta.remove(); }
+    $("fcCopied").hidden = false; setTimeout(() => $("fcCopied").hidden = true, 1500);
+  };
+  $("fcAdd").onclick = () => {
+    const ch = curCh(); if (!ch) return;
+    const found = parseCards($("fcText").value);
+    if (!found.length) { $("fcMsg").textContent = $("fcText").value.trim() ? "Je n'ai trouvé aucune carte. Chaque carte doit commencer par « Q : » puis « R : »." : "Colle d'abord la réponse de ton IA dans la case."; return; }
+    const have = new Set((ch.cards || []).map(c => c.q.toLowerCase()));
+    const fresh = found.filter(c => !have.has(c.q.toLowerCase())).map(c => ({ id: uid(), q: c.q, a: c.a, ai: true }));
+    (ch.cards = ch.cards || []).push(...fresh); save();
+    $("fcText").value = ""; renderCards(ch);
+    $("fcMsg").textContent = fresh.length ? `${fresh.length} carte${fresh.length > 1 ? "s" : ""} ajoutée${fresh.length > 1 ? "s" : ""} ✓` + (found.length > fresh.length ? ` (${found.length - fresh.length} déjà là)` : "") : "Ces cartes existent déjà.";
+  };
   $("addCardForm").onsubmit = e => {
     e.preventDefault();
     const ch = curCh(); if (!ch) return;
@@ -1189,7 +1249,7 @@ textarea { min-height: 260px; resize: vertical; line-height: 1.6; }
   let aiReady = false, sampleFn = null, aiCtl = null;
   (async () => {
     try { sampleFn = window.claude && await window.claude.use("sample"); } catch (e) { sampleFn = null; }
-    aiReady = !!sampleFn; $("aiRow").hidden = !aiReady;
+    aiReady = !!sampleFn; $("aiRow").hidden = !aiReady; $("fcImport").hidden = aiReady;
     if (aiReady && current.view === "fiche" && !quiz) renderCards(curCh());
   })();
   const AI_ERRORS = { rate_limited: "Trop de demandes d'un coup. Réessaie dans un moment.", aborted: "Génération arrêtée." };
@@ -1828,7 +1888,7 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
   }
 
   // mise à jour automatique : si le site a changé depuis que ce navigateur l'a gardé en mémoire, on recharge la nouvelle version
-  const BUILD = "b-20261126-2358";
+  const BUILD = "b-20261207-2200";
   (async () => {
     try {
       const r = await fetch(location.pathname + "?maj=" + Date.now(), { cache: "no-store" });
