@@ -315,6 +315,7 @@ textarea { min-height: 260px; resize: vertical; line-height: 1.6; }
       <button class="item" id="tab-today">Aujourd'hui</button>
       <button class="item" id="tab-subjects">Matières</button>
       <button class="item" id="tab-import">Importer mes cours</button>
+      <button class="item" id="tab-pdfs">Ajouter mes PDF</button>
       <button class="item" id="tab-calendar">Calendrier</button>
       <button class="item" id="tab-settings">Réglages</button>
       <button class="item" id="tab-account">Mon compte</button>
@@ -372,6 +373,7 @@ textarea { min-height: 260px; resize: vertical; line-height: 1.6; }
         <button class="btn primary" type="submit">Ajouter</button>
       </form>
       <div class="row small"><span class="muted">Beaucoup de matières ?</span><button class="btn ghost small" id="subjectsImport" type="button">Importer depuis une photo de ton emploi du temps</button></div>
+      <div class="row small"><span class="muted">Tes cours en PDF ?</span><button class="btn ghost small" id="subjectsPdfs" type="button">Ajouter plusieurs PDF d'un coup</button></div>
     </div>
     <div class="row small" id="groupRow" hidden><span class="muted">Ranger :</span>
       <button class="btn small" id="groupUe" type="button">Par UE</button>
@@ -531,6 +533,24 @@ textarea { min-height: 260px; resize: vertical; line-height: 1.6; }
       <div class="alert" id="impErrors" hidden></div>
       <p class="small muted" style="margin:0">Les révisions déjà passées sont considérées comme faites. Tu pourras tout modifier ensuite.</p>
       <div class="row"><button class="btn primary" id="impOk" type="button">Valider l'import</button><button class="btn ghost" id="impCancel" type="button">Annuler</button></div>
+    </div>
+  </section>
+
+
+  <!-- PLUSIEURS PDF -->
+  <section id="view-pdfs" class="wrap" style="gap:16px;width:100%" hidden>
+    <div class="card">
+      <h2>Ajouter mes PDF d'un coup</h2>
+      <p class="small muted" style="margin:0">Sélectionne tous les PDF de tes cours en même temps. Mémoria range chacun dans le bon cours en comparant les noms, tu vérifies, et c'est envoyé sur ton compte.</p>
+      <div class="row"><button class="btn primary" id="bulkPick" type="button">📎 Choisir mes PDF</button><input type="file" id="bulkInput" accept="application/pdf,.pdf" multiple hidden></div>
+      <span class="small muted">Astuce : dans la fenêtre, Cmd+A (Mac) ou Ctrl+A (PC) sélectionne tout le dossier. 20 Mo maximum par PDF.</span>
+      <span class="small" id="bulkMsg" role="status"></span>
+    </div>
+    <div class="card" id="bulkPreview" hidden>
+      <h2>Vérifie le rangement</h2>
+      <p class="small muted" id="bulkSummary" style="margin:0"></p>
+      <div id="bulkList" style="display:flex;flex-direction:column;gap:12px"></div>
+      <div class="row"><button class="btn primary" id="bulkOk" type="button">Envoyer les PDF</button><button class="btn ghost" id="bulkCancel" type="button">Annuler</button></div>
     </div>
   </section>
 
@@ -710,9 +730,9 @@ textarea { min-height: 260px; resize: vertical; line-height: 1.6; }
     if (gated() && view !== "account") view = "account";
     $("menuBtn").hidden = gated();
     current.view = view;
-    ["today", "subjects", "subject", "fiche", "settings", "calendar", "account", "import"].forEach(v => $("view-" + v).hidden = v !== view);
+    ["today", "subjects", "subject", "fiche", "settings", "calendar", "account", "import", "pdfs"].forEach(v => $("view-" + v).hidden = v !== view);
     const section = view === "fiche" ? current.from : view === "subject" ? "subjects" : view;
-    const names = { today: "Aujourd'hui", subjects: "Matières", subject: "Matières", calendar: "Calendrier", settings: "Réglages", account: "Mon compte", import: "Importer" };
+    const names = { today: "Aujourd'hui", subjects: "Matières", subject: "Matières", calendar: "Calendrier", settings: "Réglages", account: "Mon compte", import: "Importer", pdfs: "Mes PDF" };
     ["today", "subjects", "calendar", "settings", "account", "import"].forEach(v => $("tab-" + v).setAttribute("aria-current", v === section ? "page" : "false"));
     $("pageName").textContent = names[section] || "";
     render();
@@ -723,6 +743,7 @@ textarea { min-height: 260px; resize: vertical; line-height: 1.6; }
   $("tab-settings").onclick = () => show("settings");
   $("tab-calendar").onclick = () => show("calendar");
   $("tab-account").onclick = () => show("account");
+  $("tab-pdfs").onclick = $("subjectsPdfs").onclick = () => show("pdfs");
   $("tab-import").onclick = $("welcomeImport").onclick = $("subjectsImport").onclick = () => show("import");
   $("welcomeGo").onclick = () => show("subjects");
   // page de présentation : affichée à la première visite, puis depuis le menu
@@ -1676,6 +1697,87 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
     show(nCh ? "today" : "subjects");
   };
 
+
+  // ---------- Plusieurs PDF d'un coup : chaque fichier est relié au cours dont le nom lui ressemble le plus ----------
+  const norm = t => (t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\.pdf$/i, "").replace(/[^a-z0-9]+/g, " ").trim();
+  const STOP = new Set(["de", "du", "des", "la", "le", "les", "et", "a", "au", "aux", "en", "un", "une", "d", "l", "cours", "partie", "pdf", "cm", "td", "tp"]);
+  const toks = t => norm(t).split(" ").filter(w => w && !STOP.has(w));
+  function matchScore(fileName, ch) {
+    const f = new Set(toks(fileName)), fn = norm(fileName);
+    const tt = toks(ch.title); if (!tt.length) return 0;
+    let hit = 0; tt.forEach(w => { if (f.has(w) || (w.length > 4 && fn.includes(w))) hit++; });
+    let sc = hit / tt.length;
+    if (fn.includes(norm(ch.title))) sc += 0.5;          // titre entier dans le nom du fichier
+    const nums = norm(ch.title).match(/\b\d+\b/g) || [];  // « partie 1 » ≠ « partie 2 »
+    if (nums.length && nums.some(n => !(fn.match(/\b\d+\b/g) || []).includes(n))) sc -= 0.4;
+    if (toks(subOf(ch).name).some(w => f.has(w))) sc += 0.1;
+    return sc;
+  }
+  let bulkPlan = [];
+  $("bulkPick").onclick = () => {
+    if (!pdfStoreReady()) { $("bulkMsg").textContent = "Connecte-toi d'abord (menu ☰ › Mon compte) : tes PDF sont rangés sur ton compte."; return; }
+    if (!state.chapters.length) { $("bulkMsg").textContent = "Ajoute d'abord tes cours (ou importe-les depuis une photo), puis reviens ajouter les PDF."; return; }
+    $("bulkInput").click();
+  };
+  function chapterOptions(sel) {
+    const subs = state.subjects.slice().sort((a, b) => ((a.ue || "") + a.name).localeCompare((b.ue || "") + b.name, "fr", { numeric: true }));
+    return `<option value="">— Ne pas ajouter —</option>` + subs.map(s => {
+      const chs = state.chapters.filter(c => c.subjectId === s.id); if (!chs.length) return "";
+      return `<optgroup label="${esc((s.ue ? s.ue + " · " : "") + s.name)}">` + chs.map(c => `<option value="${c.id}"${c.id === sel ? " selected" : ""}>${esc(c.title)}${pdfKey(c) ? " (remplace son PDF)" : ""}</option>`).join("") + `</optgroup>`;
+    }).join("");
+  }
+  function renderBulk() {
+    const ok = bulkPlan.filter(p => p.chId).length;
+    $("bulkSummary").textContent = `${bulkPlan.length} PDF choisi${bulkPlan.length > 1 ? "s" : ""} : ${ok} rangé${ok > 1 ? "s" : ""} dans un cours. Change le cours dans la liste si Mémoria s'est trompé.`;
+    const list = $("bulkList"); list.innerHTML = "";
+    bulkPlan.forEach((p, i) => {
+      const d = document.createElement("div"); d.style.cssText = "display:grid;gap:4px";
+      d.innerHTML = `<span class="small"><strong>📄 ${esc(p.file.name)}</strong> ${p.state ? `<span class="pill${p.state === "ok" ? " ok" : p.state === "err" ? " late" : ""}">${p.state === "ok" ? "Envoyé ✓" : p.state === "err" ? esc(p.err) : "Envoi…"}</span>` : !p.chId ? `<span class="pill late">pas trouvé, choisis le cours</span>` : p.sure ? "" : `<span class="pill">à vérifier</span>`}</span><select aria-label="Cours pour ${esc(p.file.name)}">${chapterOptions(p.chId)}</select>`;
+      const sel = d.querySelector("select"); sel.disabled = !!p.state;
+      sel.onchange = () => { p.chId = sel.value; p.sure = true; renderBulk(); };
+      list.appendChild(d);
+    });
+    $("bulkOk").disabled = !ok || bulkPlan.some(p => p.state === "busy");
+  }
+  $("bulkInput").onchange = () => {
+    const files = [...$("bulkInput").files]; $("bulkInput").value = "";
+    if (!files.length) return;
+    const used = new Set();
+    bulkPlan = files.map(file => {
+      if (!/pdf$/i.test(file.type) && !/\.pdf$/i.test(file.name)) return { file, chId: "", bad: "pas un PDF" };
+      if (file.size > 20 * 1024 * 1024) return { file, chId: "", bad: "trop lourd (20 Mo max)" };
+      const ranked = state.chapters.map(c => [c, matchScore(file.name, c)]).sort((a, b) => b[1] - a[1]);
+      const [best, sc] = ranked[0] || [null, 0];
+      return { file, chId: best && sc >= 0.5 ? best.id : "", sure: sc >= 0.8 && (!ranked[1] || ranked[1][1] < sc - 0.2), sc };
+    }).sort((a, b) => (b.sc || 0) - (a.sc || 0));
+    // un même cours ne reçoit qu'un PDF : le plus ressemblant le garde
+    bulkPlan.forEach(p => { if (p.chId) { if (used.has(p.chId)) { p.chId = ""; p.sure = false; } else used.add(p.chId); } });
+    const bad = bulkPlan.filter(p => p.bad);
+    bulkPlan = bulkPlan.filter(p => !p.bad);
+    $("bulkMsg").textContent = bad.length ? "Ignorés : " + bad.map(p => `${p.file.name} (${p.bad})`).join(", ") : "";
+    $("bulkPreview").hidden = !bulkPlan.length; renderBulk();
+    if (bulkPlan.length) $("bulkPreview").scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  $("bulkCancel").onclick = () => { bulkPlan = []; $("bulkPreview").hidden = true; };
+  $("bulkOk").onclick = async () => {
+    if (!pdfStoreReady()) { $("bulkMsg").textContent = "Connecte-toi d'abord (menu ☰ › Mon compte)."; return; }
+    const todo = bulkPlan.filter(p => p.chId && p.state !== "ok");
+    let done = 0;
+    for (const p of todo) {
+      const ch = state.chapters.find(c => c.id === p.chId); if (!ch) continue;
+      p.state = "busy"; renderBulk();
+      try {
+        const old = ch.pdf;
+        ch.pdf = await pdfUpload(ch, p.file); pdfFiles[pdfKey(ch)] = p.file; save();
+        if (old && (old.id || old.path) !== pdfKey(ch)) pdfDelete(old);
+        p.state = "ok"; done++;
+      } catch (e) { p.state = "err"; p.err = PDF_ERRORS[e && e.code] || "envoi raté, réessaie"; }
+      renderBulk();
+    }
+    $("bulkSummary").textContent = `${done} PDF envoyé${done > 1 ? "s" : ""} sur ton compte ✓` + (todo.length > done ? ` · ${todo.length - done} en erreur (tu peux réessayer).` : "");
+    $("bulkOk").disabled = !bulkPlan.some(p => p.chId && p.state !== "ok");
+  };
+
   // ---------- Mon compte : connexion et synchronisation ----------
   const pdfKey = ch => (ch && ch.pdf && (ch.pdf.id || ch.pdf.path)) || "";
   const pdfStoreReady = () => !!(assetsApi || sbUser);
@@ -1888,7 +1990,7 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
   }
 
   // mise à jour automatique : si le site a changé depuis que ce navigateur l'a gardé en mémoire, on recharge la nouvelle version
-  const BUILD = "b-20261207-2200";
+  const BUILD = "b-20261207-2215";
   (async () => {
     try {
       const r = await fetch(location.pathname + "?maj=" + Date.now(), { cache: "no-store" });
