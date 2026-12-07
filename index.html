@@ -192,7 +192,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 input[type="text"], input[type="email"], input[type="password"], textarea { width: 100%; font: 400 0.95rem var(--font-body); color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
 .row input[type="text"] { flex: 1 1 180px; width: auto; }
-textarea { min-height: 260px; resize: vertical; line-height: 1.6; }
+textarea { resize: vertical; line-height: 1.6; }
+#ficheText { min-height: 84px; max-height: 70vh; overflow-y: auto; transition: min-height .15s; }
+#ficheText:focus { min-height: 200px; }
 .grid-sub { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
 .sub-card { text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; cursor: pointer; display: flex; flex-direction: column; gap: 6px; font: inherit; color: inherit; border-top: 6px solid var(--sub); }
 .sub-card .pill { align-self: flex-start; }
@@ -1062,7 +1064,7 @@ textarea { min-height: 260px; resize: vertical; line-height: 1.6; }
       el.onclick = el.onkeydown = e => { if (e.type === "keydown" && e.key !== "Enter") return; undoDone(r); lastDone = null; $("ficheBravo").hidden = true; render(); };
     });
     renderDue(ch);
-    $("ficheText").value = ch.fiche || "";
+    $("ficheText").value = ch.fiche || ""; growFiche();
     $("confirmDelete").hidden = true;
     $("pdfMsg").textContent = "";
     renderLink(ch, false);
@@ -1572,6 +1574,9 @@ ${hlText ? `\nPassages surlignés par l'étudiant :\n"""\n${hlText}\n"""\n` : ""
     if (heavy.length) ca.innerHTML = `<span><strong>Attention :</strong> avec ce chapitre, tu dépasses ton maximum de ${state.maxPerDay} révisions le ${heavy.map(([d, n]) => `${shortDay(d)} (${n})`).join(", ")}. Va dans « Aujourd'hui » pour lisser.</span>`;
   };
   let saveTimer;
+  // la fiche prend juste la place de son texte (petite si elle est vide, s'agrandit quand on écrit)
+  function growFiche() { const t = $("ficheText"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight + 2, window.innerHeight * 0.7) + "px"; }
+  $("ficheText").addEventListener("input", growFiche);
   $("ficheText").oninput = () => {
     const ch = state.chapters.find(c => c.id === current.chapterId); if (!ch) return;
     ch.fiche = $("ficheText").value; save();
@@ -1994,7 +1999,7 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
   }
 
   // mise à jour automatique : si le site a changé depuis que ce navigateur l'a gardé en mémoire, on recharge la nouvelle version
-  const BUILD = "b-20261207-2235";
+  const BUILD = "b-20261207-2240";
   (async () => {
     try {
       const r = await fetch(location.pathname + "?maj=" + Date.now(), { cache: "no-store" });
