@@ -619,11 +619,11 @@ textarea { min-height: 260px; resize: vertical; line-height: 1.6; }
           <span class="small muted" id="aiMsg">Claude lit le PDF de ton cours (surlignages en priorité) et ta fiche, et en tire des cartes.</span>
         </div>
         <div id="fcImport">
-          <button class="btn" id="fcOpen" type="button">✨ Créer mes flashcards avec l'IA</button>
+          <div class="row"><button class="btn" id="fcOpen" type="button">✨ Créer mes flashcards avec l'IA</button><span class="small" id="fcDone" style="color:var(--ok)" hidden></span></div>
           <div class="linkbox" id="fcBox" hidden style="margin-top:8px">
             <p class="small" style="margin:0"><strong>1.</strong> Copie la consigne. <strong>2.</strong> Colle-la dans Claude ou ChatGPT (gratuits) et ajoute le PDF de ton cours. <strong>3.</strong> Colle sa réponse ici.</p>
             <div class="row"><button class="btn primary small" id="fcCopy" type="button">Copier la consigne</button><span class="saved" id="fcCopied" hidden>Copiée ✓</span></div>
-            <textarea id="fcText" rows="6" placeholder="Q : Combien de cavités a le cœur ?&#10;R : Quatre : 2 oreillettes et 2 ventricules."></textarea>
+            <textarea id="fcText" rows="4" placeholder="Q : Combien de cavités a le cœur ?&#10;R : Quatre : 2 oreillettes et 2 ventricules."></textarea>
             <div class="row"><button class="btn primary small" id="fcAdd" type="button">Ajouter ces cartes</button><button class="btn ghost small" id="fcClose" type="button">Fermer</button></div>
             <span class="small" id="fcMsg" role="status"></span>
           </div>
@@ -833,7 +833,7 @@ textarea { min-height: 260px; resize: vertical; line-height: 1.6; }
   const nextReview = ch => ch.reviews.find(r => !r.done);
   const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-  function openFiche(chId, from) { current.chapterId = chId; current.from = from; quiz = null; $("ficheBravo").hidden = true; show("fiche"); }
+  function openFiche(chId, from) { current.chapterId = chId; current.from = from; quiz = null; $("ficheBravo").hidden = true; $("fcBox").hidden = true; $("fcOpen").hidden = false; $("fcDone").hidden = true; show("fiche"); }
 
   // ---------- Rendu ----------
   // Décaler une révision ratée. SHIFT_ALL = true : les J suivants reculent du même nombre de jours.
@@ -1207,7 +1207,7 @@ ${fiche.slice(0, 6000)}` : ""}`;
     });
     return out;
   }
-  $("fcOpen").onclick = () => { $("fcBox").hidden = false; $("fcOpen").hidden = true; $("fcMsg").textContent = ""; };
+  $("fcOpen").onclick = () => { $("fcBox").hidden = false; $("fcOpen").hidden = true; $("fcDone").hidden = true; $("fcMsg").textContent = ""; };
   $("fcClose").onclick = () => { $("fcBox").hidden = true; $("fcOpen").hidden = false; };
   $("fcCopy").onclick = async () => {
     const ch = curCh(); if (!ch) return; const t = fcPrompt(ch);
@@ -1223,7 +1223,11 @@ ${fiche.slice(0, 6000)}` : ""}`;
     const fresh = found.filter(c => !have.has(c.q.toLowerCase())).map(c => ({ id: uid(), q: c.q, a: c.a, ai: true }));
     (ch.cards = ch.cards || []).push(...fresh); save();
     $("fcText").value = ""; renderCards(ch);
-    $("fcMsg").textContent = fresh.length ? `${fresh.length} carte${fresh.length > 1 ? "s" : ""} ajoutée${fresh.length > 1 ? "s" : ""} ✓` + (found.length > fresh.length ? ` (${found.length - fresh.length} déjà là)` : "") : "Ces cartes existent déjà.";
+    if (!fresh.length) { $("fcMsg").textContent = "Ces cartes existent déjà."; return; }
+    // c'est fait : on referme le volet pour garder la page légère
+    $("fcBox").hidden = true; $("fcOpen").hidden = false;
+    $("fcDone").textContent = `${fresh.length} carte${fresh.length > 1 ? "s" : ""} ajoutée${fresh.length > 1 ? "s" : ""} ✓` + (found.length > fresh.length ? ` (${found.length - fresh.length} déjà là)` : "");
+    $("fcDone").hidden = false; clearTimeout($("fcDone")._t); $("fcDone")._t = setTimeout(() => $("fcDone").hidden = true, 6000);
   };
   $("addCardForm").onsubmit = e => {
     e.preventDefault();
@@ -1990,7 +1994,7 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
   }
 
   // mise à jour automatique : si le site a changé depuis que ce navigateur l'a gardé en mémoire, on recharge la nouvelle version
-  const BUILD = "b-20261207-2215";
+  const BUILD = "b-20261207-2235";
   (async () => {
     try {
       const r = await fetch(location.pathname + "?maj=" + Date.now(), { cache: "no-store" });
