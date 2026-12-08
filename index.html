@@ -29,7 +29,7 @@
   --accent: #b9a7e8;        /* remplacé par le choix de l'étudiant */
   --accent-soft: var(--th-soft, #e5ebff);
   --accent-ink: var(--th-ink, #2f4ac0);
-  --on-accent: #fff;
+  --on-accent: var(--th-on, #fff);
   --ok: #3f8f6b;
   --ok-soft: #e1f3ea;
   --late: #b4553d;
@@ -256,7 +256,7 @@ input[type="text"], input[type="email"], input[type="password"], textarea, selec
 .hero-go { border: 0; background: var(--accent); color: var(--on-accent); font: 700 0.95rem var(--font-body); padding: 11px 18px; border-radius: 12px; cursor: pointer; box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 35%, transparent); }
 .hero-go:hover { filter: brightness(1.05); }
 .hero-n { text-align: center; flex: none; }
-.hero-n .count { font-size: 4rem; color: var(--accent); }
+.hero-n .count { font-size: 4rem; color: var(--accent-ink); }
 .hero-n small { display: block; color: var(--muted); font-weight: 600; margin-top: 4px; }
 .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .stat { gap: 2px; padding: 16px 18px; }
@@ -818,12 +818,12 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
   // thèmes : une couleur forte, la barre latérale, une teinte douce et des nuances de la même famille pour les matières
   const THEMES = {
     Bleu:   { label: "Bleu électrique", c: "#3b5bdb", side: "#3b5bdb", fg: "#fff", soft: "#e5ebff", ink: "#2f4ac0", dot: "#ffd43b", bg: "#eef1f8", show: ["#3b5bdb", "#748ffc", "#e5ebff", "#ffd43b"], subs: ["#3b5bdb", "#748ffc", "#15aabf", "#91a7ff", "#4263eb", "#66d9e8"] },
-    Ciel:   { label: "Bleu doux + blanc", c: "#5b8fc0", side: "#8db4d6", fg: "#13304d", soft: "#d6e6f2", ink: "#2f5f8c", dot: "#ffffff", bg: "#f2f7fb", show: ["#8db4d6", "#d6e6f2", "#f2f7fb", "#ffffff"], subs: ["#8db4d6", "#5b8fc0", "#3f74a6", "#a9c9e4", "#7aa7cf", "#2f5f8c"] },
-    Noir:   { label: "Noir + argent", c: "#2b2b2b", side: "#0d0d0d", fg: "#fff", soft: "#e6e6e6", ink: "#1a1a1a", dot: "#bdbdbd", bg: "#f2f2f2", show: ["#0d0d0d", "#2b2b2b", "#8e8e8e", "#e6e6e6"], subs: ["#2b2b2b", "#8e8e8e", "#5a5a5a", "#b5b5b5", "#0d0d0d", "#747474"] },
-    Cosy:   { label: "Beige + marron", c: "#a67c52", side: "#6b4e3d", fg: "#fff", soft: "#f3e9dd", ink: "#6b4e3d", dot: "#e6d5c1", bg: "#faf5ef", show: ["#f3e9dd", "#e6d5c1", "#a67c52", "#6b4e3d"], subs: ["#a67c52", "#6b4e3d", "#c9a27e", "#8a6446", "#d4b896", "#b08968"] },
-    Sauge:  { label: "Sauge + crème", c: "#6d8466", side: "#a8b5a0", fg: "#1f2a1d", soft: "#e3e9df", ink: "#3f5239", dot: "#fafaf7", bg: "#f2f5ef", show: ["#a8b5a0", "#c7d3c1", "#f2f5ef", "#fafaf7"], subs: ["#a8b5a0", "#6d8466", "#4f6449", "#c7d3c1", "#8fa087", "#3f5239"] },
-    Marine: { label: "Marine + blanc", c: "#1e2f4f", side: "#0f1e3a", fg: "#fff", soft: "#e1e7f1", ink: "#1e2f4f", dot: "#a7b6d0", bg: "#f3f5f9", show: ["#0f1e3a", "#1e2f4f", "#a7b6d0", "#ffffff"], subs: ["#1e2f4f", "#a7b6d0", "#3c5580", "#6f86ad", "#0f1e3a", "#8ea0c0"] },
-    Poudre: { label: "Rose poudré + gris", c: "#b07c84", side: "#d7b1b7", fg: "#3a2a2d", soft: "#f6e6e9", ink: "#8a5560", dot: "#6f6f6f", bg: "#f8f4f4", show: ["#d7b1b7", "#eac5cc", "#d8d8d8", "#6f6f6f"], subs: ["#d7b1b7", "#b07c84", "#6f6f6f", "#c4949b", "#a0a0a0", "#8a5560"] }
+    Ciel:   { label: "Bleu doux + blanc", c: "#8db4d6", on: "#13304d", side: "#bcd6ec", fg: "#1d3a57", soft: "#e6f0f8", ink: "#3a6a96", dot: "#ffffff", bg: "#f6f9fc", show: ["#8db4d6", "#d6e6f2", "#f2f7fb", "#ffffff"], subs: ["#8db4d6", "#a9c9e4", "#6f9fca", "#c3d9ec", "#7aa7cf", "#5b8fc0"] },
+    Noir:   { label: "Noir + argent", c: "#3a3a3a", on: "#fff", side: "#dcdcdc", fg: "#1a1a1a", soft: "#efefef", ink: "#2b2b2b", dot: "#8e8e8e", bg: "#f7f7f7", show: ["#0d0d0d", "#2b2b2b", "#8e8e8e", "#e6e6e6"], subs: ["#3a3a3a", "#8e8e8e", "#5a5a5a", "#b5b5b5", "#747474", "#a3a3a3"] },
+    Cosy:   { label: "Beige + marron", c: "#c9a27e", on: "#2e2018", side: "#e6d5c1", fg: "#4a3426", soft: "#f6eee4", ink: "#7a5a44", dot: "#a67c52", bg: "#fcf9f5", show: ["#f3e9dd", "#e6d5c1", "#a67c52", "#6b4e3d"], subs: ["#c9a27e", "#a67c52", "#d9bfa3", "#b08968", "#e0c9ad", "#8a6446"] },
+    Sauge:  { label: "Sauge + crème", c: "#a8b5a0", on: "#1f2a1d", side: "#d3ddce", fg: "#26331f", soft: "#eef2eb", ink: "#4f6449", dot: "#6d8466", bg: "#f8faf6", show: ["#a8b5a0", "#c7d3c1", "#f2f5ef", "#fafaf7"], subs: ["#a8b5a0", "#8fa087", "#c7d3c1", "#6d8466", "#b9c4b1", "#7d9275"] },
+    Marine: { label: "Marine + blanc", c: "#3c5580", on: "#fff", side: "#c3cee0", fg: "#0f1e3a", soft: "#eaeff6", ink: "#2b3f63", dot: "#3c5580", bg: "#f7f9fc", show: ["#0f1e3a", "#1e2f4f", "#a7b6d0", "#ffffff"], subs: ["#3c5580", "#a7b6d0", "#6f86ad", "#8ea0c0", "#536c97", "#bcc8db"] },
+    Poudre: { label: "Rose poudré + gris", c: "#e3bcc2", on: "#3a2a2d", side: "#f2d9de", fg: "#4a3035", soft: "#fbf0f2", ink: "#9a6670", dot: "#9a9a9a", bg: "#fcf9f9", show: ["#d7b1b7", "#eac5cc", "#d8d8d8", "#6f6f6f"], subs: ["#d7b1b7", "#eac5cc", "#b5b5b5", "#c99ca3", "#d8d8d8", "#e3a9b3"] }
   };
   const OLD_SUB_COLORS = ["#b9a7e8", "#9fd8c0", "#f5b998", "#9cc7ec", "#f1a7c3", "#e8d58f"];
   const theme = () => THEMES[state && state.accent] || THEMES.Bleu;
@@ -886,7 +886,7 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
   }
   function applyAccent() {
     const t = theme(), st = document.documentElement.style;
-    st.setProperty("--accent", t.c); st.setProperty("--th-side", t.side); st.setProperty("--th-soft", t.soft); st.setProperty("--th-ink", t.ink); st.setProperty("--dot", t.dot); st.setProperty("--th-bg", t.bg); st.setProperty("--th-side-fg", t.fg);
+    st.setProperty("--accent", t.c); st.setProperty("--th-side", t.side); st.setProperty("--th-soft", t.soft); st.setProperty("--th-ink", t.ink); st.setProperty("--dot", t.dot); st.setProperty("--th-bg", t.bg); st.setProperty("--th-side-fg", t.fg); st.setProperty("--th-on", t.on || "#fff");
     const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = t.side;
     $("accentPicker").querySelectorAll(".pal").forEach(b => b.setAttribute("aria-pressed", b.dataset.name === (THEMES[state.accent] ? state.accent : "Bleu")));
     const pick = $("subjectColorPick");
@@ -2291,7 +2291,7 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
   }
 
   // mise à jour automatique : si le site a changé depuis que ce navigateur l'a gardé en mémoire, on recharge la nouvelle version
-  const BUILD = "b-20261208-2345";
+  const BUILD = "b-20261208-2400";
   (async () => {
     try {
       const r = await fetch(location.pathname + "?maj=" + Date.now(), { cache: "no-store" });
