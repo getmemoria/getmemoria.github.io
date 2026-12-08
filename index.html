@@ -258,6 +258,35 @@ input[type="text"], input[type="email"], input[type="password"], textarea, selec
 .timer-presets { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
 .timer-presets .btn[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent); }
 .timer-pill { border: 0; background: var(--accent-soft); color: var(--accent-ink); font: 700 0.9rem var(--font-body); padding: 9px 12px; border-radius: 12px; cursor: pointer; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ai-quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; max-width: 560px; }
+.ai-quick button { border: 0; background: var(--accent-soft); color: var(--accent-ink); font: 600 0.85rem var(--font-body); padding: 8px 12px; border-radius: 999px; cursor: pointer; }
+.ai-quick button:hover { filter: brightness(0.96); }
+@media (max-width: 480px) { .ai-quick button { padding: 8px 2px; font-size: 0.75rem; border-radius: 14px; display: flex; flex-direction: column; align-items: center; gap: 2px; line-height: 1.2; } .ai-quick button span { font-size: 0.72rem; } }
+.ai-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; background: var(--bg); padding: 4px; border-radius: 14px; }
+.ai-tab { border: 0; background: transparent; color: var(--muted); font: 600 0.9rem var(--font-body); padding: 10px 6px; border-radius: 11px; cursor: pointer; white-space: nowrap; }
+.ai-tab[aria-selected="true"] { background: var(--surface); color: var(--accent-ink); box-shadow: var(--shadow); }
+@media (max-width: 420px) { .ai-tab span { display: block; font-size: 0.75rem; } }
+.ai-panel { display: flex; flex-direction: column; gap: 10px; }
+.pod-text { background: var(--bg); border-radius: 14px; padding: 14px; max-height: 320px; overflow-y: auto; line-height: 1.7; }
+.pod-text span.on { background: var(--accent-soft); color: var(--accent-ink); border-radius: 4px; }
+.qcm-play { display: flex; flex-direction: column; gap: 12px; }
+.qq { display: flex; flex-direction: column; gap: 8px; background: var(--bg); border-radius: 16px; padding: 14px; }
+.qq .qt { font-weight: 600; white-space: pre-wrap; }
+.qq .qn { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+.qopt { display: flex; gap: 10px; align-items: flex-start; text-align: left; border: 1.5px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 12px; padding: 10px 12px; font: 500 0.93rem var(--font-body); cursor: pointer; }
+.qopt b { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--bg); font-size: 0.8rem; }
+.qopt[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.qopt[aria-pressed="true"] b { background: var(--accent); color: var(--on-accent); }
+.qopt.good { border-color: var(--ok); background: var(--ok-soft); }
+.qopt.bad { border-color: var(--late); background: var(--late-soft); }
+.qopt.miss { border-style: dashed; border-color: var(--ok); }
+.qopt:disabled { cursor: default; }
+.qexp { font-size: 0.88rem; background: var(--surface); border-radius: 10px; padding: 10px 12px; white-space: pre-wrap; }
+.qscore { text-align: center; display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.qscore .big { font: 700 2.6rem var(--font-display); color: var(--accent-ink); line-height: 1; }
+.exam-style summary { cursor: pointer; font-weight: 600; font-size: 0.9rem; }
+.ann { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--bg); border-radius: 14px; padding: 10px 12px; }
+.ann b { display: block; font-weight: 600; } .ann span { font-size: 0.8rem; color: var(--muted); }
 .mini-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
 .mini-cal .dow { text-align: center; font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
 .mc { position: relative; border: 0; border-radius: 10px; min-height: 44px; padding: 4px; background: var(--bg); color: var(--fg); font: 600 0.8rem var(--font-body); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-variant-numeric: tabular-nums; }
@@ -776,6 +805,7 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
       <div class="muted small" id="ficheSubject"></div>
       <h2 id="ficheTitle"></h2>
       <div class="row" id="ficheJs"></div>
+      <div class="ai-quick" aria-label="Réviser avec l'IA"><button type="button" data-go-tab="podcast">🎧 <span>Podcast</span></button><button type="button" data-go-tab="cards">🃏 <span>Flashcards</span></button><button type="button" data-go-tab="qcm">✅ <span>QCM</span></button><button type="button" data-go-tab="annales">📝 <span>Annales</span></button></div>
       <div class="banner" id="ficheDue" hidden><span id="ficheDueText"></span><button class="btn primary small" id="ficheDone" type="button">✓ Fait</button></div>
       <div class="alert good" id="ficheBravo" hidden><span id="ficheBravoText"></span><div class="row"><button class="btn small" id="ficheUndo" type="button">↩ Annuler, je ne l'ai pas faite</button></div></div>
       <div class="linkbox">
@@ -811,6 +841,82 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
       <div class="banner" id="confirmDelete" hidden>
         <span>Supprimer ce chapitre et sa fiche ?</span>
         <span class="row"><button class="btn ghost" id="cancelDelete">Annuler</button><button class="btn primary" id="okDelete">Supprimer</button></span>
+      </div>
+    </div>
+
+    <!-- RÉVISER AVEC L'IA (gratuit : consigne à copier dans l'IA de l'étudiant) -->
+    <div class="card" id="aiCard">
+      <div class="row" style="justify-content:space-between"><h2>✨ Réviser avec l'IA</h2><span class="small muted">Gratuit, avec ton IA préférée</span></div>
+      <div class="ai-tabs" role="tablist">
+        <button class="ai-tab" type="button" role="tab" data-tab="podcast">🎧 <span>Podcast</span></button>
+        <button class="ai-tab" type="button" role="tab" data-tab="cards">🃏 <span>Flashcards</span></button>
+        <button class="ai-tab" type="button" role="tab" data-tab="qcm">✅ <span>QCM</span></button>
+        <button class="ai-tab" type="button" role="tab" data-tab="annales">📝 <span>Annales</span></button>
+      </div>
+
+      <div class="ai-panel" data-panel="podcast" hidden>
+        <p class="small muted" style="margin:0">Un résumé oral de ton cours, centré sur les points importants, que ton téléphone te lit à voix haute. Parfait dans le bus ou en marchant.</p>
+        <div id="podPlayer" hidden>
+          <div class="row"><button class="btn primary" id="podPlay" type="button">▶ Écouter</button><button class="btn ghost" id="podStop" type="button">⏹ Stop</button>
+            <label class="small muted" for="podRate">Vitesse</label><select id="podRate"><option value="0.9">0,9×</option><option value="1" selected>1×</option><option value="1.2">1,2×</option><option value="1.4">1,4×</option><option value="1.7">1,7×</option></select></div>
+          <div class="pod-text" id="podText"></div>
+          <div class="row"><span class="small muted" id="podInfo"></span><button class="btn ghost small" id="podRedo" type="button">Refaire le podcast</button></div>
+        </div>
+        <div id="podMake"><div class="linkbox ai-flow">
+          <p class="small" style="margin:0"><strong>1.</strong> Copie la consigne. <strong>2.</strong> Colle-la dans Claude, ChatGPT ou Gemini (gratuits) avec le PDF de ton cours. <strong>3.</strong> Colle sa réponse ici.</p>
+          <div class="row"><button class="btn primary small" id="podCopy" type="button">Copier la consigne</button><span class="saved" id="podCopied" hidden>Copiée ✓</span></div>
+          <textarea id="podScript" rows="4" placeholder="Colle ici le texte du podcast écrit par l'IA…"></textarea>
+          <div class="row"><button class="btn primary small" id="podAdd" type="button">Créer mon podcast</button></div>
+          <span class="small" id="podMsg" role="status"></span>
+        </div></div>
+      </div>
+
+      <div class="ai-panel" data-panel="cards" hidden>
+        <p class="small muted" style="margin:0">Tes flashcards sont juste en dessous 👇</p>
+      </div>
+
+      <div class="ai-panel" data-panel="qcm" hidden>
+        <div id="qcmHome">
+          <div class="row" style="justify-content:space-between"><span class="small muted" id="qcmCount"></span><span class="row"><button class="btn primary" id="qcmStart" type="button">▶ M'entraîner</button><button class="btn ghost small" id="qcmMore" type="button">+ Ajouter des QCM</button><button class="btn ghost small" id="qcmClear" type="button">Effacer</button></span></div>
+          <div id="qcmMake"><div class="linkbox ai-flow">
+          <p class="small" style="margin:0"><strong>1.</strong> Copie la consigne. <strong>2.</strong> Colle-la dans Claude, ChatGPT ou Gemini (gratuits) avec le PDF de ton cours. <strong>3.</strong> Colle sa réponse ici.</p>
+          <div class="row"><button class="btn primary small" id="qcmCopy" type="button">Copier la consigne</button><span class="saved" id="qcmCopied" hidden>Copiée ✓</span></div>
+          <textarea id="qcmText" rows="4" placeholder="Q : Quelle cavité reçoit le sang des veines pulmonaires ?&#10;A) Oreillette droite&#10;B) Oreillette gauche&#10;C) Ventricule droit&#10;D) Ventricule gauche&#10;E) Aorte&#10;Réponses : B&#10;Explication : …"></textarea>
+          <div class="row"><button class="btn primary small" id="qcmAdd" type="button">Ajouter ces QCM</button></div>
+          <span class="small" id="qcmMsg" role="status"></span>
+        </div></div>
+        </div>
+        <div class="qcm-play" id="qcmPlay" hidden></div>
+      </div>
+
+      <div class="ai-panel" data-panel="annales" hidden>
+        <p class="small muted" style="margin:0">Entraîne-toi en conditions d'examen : l'IA invente un sujet dans le style de tes partiels, ou transforme une vraie annale en sujet à faire ici. La correction arrive à la fin, avec une note sur 20.</p>
+        <details class="exam-style" id="styleBox">
+          <summary>⚙️ Format des partiels de <b id="styleFor">cette UE</b> <span class="small muted" id="styleState"></span></summary>
+          <div class="linkbox" style="margin-top:8px">
+            <select id="styleType">
+              <option value="QCM à 5 propositions (A à E), une ou plusieurs réponses justes">QCM à 5 propositions, plusieurs justes possibles</option>
+              <option value="QCM à réponse unique (une seule bonne réponse parmi 5)">QCM à réponse unique (QRU)</option>
+              <option value="Dossiers cliniques progressifs suivis de QCM à 5 propositions">Dossiers cliniques + QCM</option>
+              <option value="QCM à 4 propositions, une ou plusieurs justes">QCM à 4 propositions</option>
+            </select>
+            <textarea id="styleExample" rows="3" placeholder="(Facultatif) Colle ici quelques questions d'une ancienne annale : l'IA imitera leur style et leur niveau à chaque fois."></textarea>
+            <div class="row"><button class="btn small" id="styleSave" type="button">Enregistrer pour toute l'UE</button><span class="saved" id="styleSaved" hidden>Enregistré ✓</span></div>
+          </div>
+        </details>
+        <div class="list" id="annList"></div>
+        <div class="row"><button class="btn primary" id="annNew" type="button">✨ Créer un sujet type annale</button><button class="btn" id="annReal" type="button">📄 Importer une vraie annale</button></div>
+        <div id="annMake" hidden>
+          <span class="small" id="annMode" style="font-weight:600"></span>
+          <div class="linkbox ai-flow">
+          <p class="small" style="margin:0"><strong>1.</strong> Copie la consigne. <strong>2.</strong> Colle-la dans ton IA <span id="annWhat">avec le PDF de ton cours</span>. <strong>3.</strong> Colle sa réponse ici.</p>
+          <div class="row"><button class="btn primary small" id="annCopy" type="button">Copier la consigne</button><span class="saved" id="annCopied" hidden>Copiée ✓</span></div>
+          <textarea id="annText" rows="4" placeholder="Q : Quelle cavité reçoit le sang des veines pulmonaires ?&#10;A) Oreillette droite&#10;B) Oreillette gauche&#10;C) Ventricule droit&#10;D) Ventricule gauche&#10;E) Aorte&#10;Réponses : B&#10;Explication : …"></textarea>
+          <div class="row"><button class="btn primary small" id="annAdd" type="button">Créer le sujet</button></div>
+          <span class="small" id="annMsg" role="status"></span>
+        </div>
+        </div>
+        <div class="qcm-play" id="annPlay" hidden></div>
       </div>
     </div>
 
@@ -994,6 +1100,7 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
   // connexion obligatoire : sans compte, seule la page « Mon compte » est accessible
   const gated = () => !!(sb && !sbUser);
   function show(view) {
+    if (view !== "fiche") stopPod();
     if (gated() && view !== "account" && view !== "install") view = "account";
     $("menuBtn").hidden = gated();
     current.view = view;
@@ -1104,7 +1211,7 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
   const nextReview = ch => ch.reviews.find(r => !r.done);
   const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-  function openFiche(chId, from) { current.chapterId = chId; current.from = from; quiz = null; $("ficheBravo").hidden = true; $("fcBox").hidden = true; $("fcOpen").hidden = false; $("fcDone").hidden = true; show("fiche"); }
+  function openFiche(chId, from) { if (current.chapterId !== chId) { stopPod(); podSentences = []; podIdx = 0; podRedo = false; qcmAdding = false; qplay = null; exam = null; $("qcmPlay").hidden = true; $("qcmHome").hidden = false; $("annPlay").hidden = true; $("annMake").hidden = true; } current.chapterId = chId; current.from = from; quiz = null; $("ficheBravo").hidden = true; $("fcBox").hidden = true; $("fcOpen").hidden = false; $("fcDone").hidden = true; show("fiche"); }
 
   // ---------- Rendu ----------
   // Décaler une révision ratée. SHIFT_ALL = true : les J suivants reculent du même nombre de jours.
@@ -1368,6 +1475,7 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
     });
     renderDue(ch);
     $("ficheText").value = ch.fiche || ""; growFiche();
+    setAiTab(aiTab);
     $("confirmDelete").hidden = true;
     $("pdfMsg").textContent = "";
     renderLink(ch, false);
@@ -1771,6 +1879,263 @@ ${hlText ? `\nPassages surlignés par l'étudiant :\n"""\n${hlText}\n"""\n` : ""
     }));
     return { todo, done, missed };
   }
+  // ---------- Réviser avec l'IA (gratuit) : podcast, QCM, annales ----------
+  async function copyText(t, okId) {
+    try { await navigator.clipboard.writeText(t); }
+    catch (e) { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (e2) {} ta.remove(); }
+    if (okId) { $(okId).hidden = false; setTimeout(() => $(okId).hidden = true, 1500); }
+  }
+  const courseLine = ch => `le cours « ${ch.title} »${subOf(ch).name !== "?" ? ` (${subOf(ch).name}${subOf(ch).ue ? ", " + subOf(ch).ue : ""})` : ""}`;
+  const ficheBit = ch => (ch.fiche || "").trim() ? `\n\nMa fiche :\n${ch.fiche.trim().slice(0, 5000)}` : "";
+  const QCM_FORMAT = `Réponds UNIQUEMENT dans ce format, sans rien d'autre :
+
+Q : l'énoncé de la question
+A) proposition
+B) proposition
+C) proposition
+D) proposition
+E) proposition
+Réponses : les lettres justes séparées par des virgules (ex. A, C)
+Explication : une ou deux phrases qui justifient la correction
+
+(puis la question suivante, même format)`;
+  function qcmPrompt(ch) {
+    return `Je révise ${courseLine(ch)}. Je t'envoie le PDF de mon cours.
+Crée-moi 10 QCM pour m'entraîner.
+
+Règles :
+- Concentre-toi d'abord sur les passages surlignés : c'est ce que j'ai jugé important.
+- 5 propositions par question (A à E), entre 1 et 5 réponses justes.
+- Des propositions fausses crédibles (les pièges classiques des partiels).
+- N'invente rien : utilise seulement ce qui est dans le cours.
+${QCM_FORMAT}${ficheBit(ch)}`;
+  }
+  const styleKey = ch => subOf(ch).ue || "sub:" + ch.subjectId;
+  const styleOf = ch => (state.examStyle || {})[styleKey(ch)] || {};
+  function annPrompt(ch, real) {
+    const st = styleOf(ch), type = st.type || $("styleType").options[0].value;
+    if (real) return `Je t'envoie une annale (un ancien sujet d'examen) en PDF, pour réviser ${courseLine(ch)}.
+Recopie toutes ses questions dans le format ci-dessous, sans en changer le sens.
+- Si l'annale a moins de 5 propositions, garde seulement celles qui existent.
+- Si la correction n'est pas fournie, trouve les bonnes réponses toi-même et commence l'explication par « (Correction proposée par l'IA) ».
+- Si une question est rédactionnelle, transforme-la en QCM fidèle au contenu.
+${QCM_FORMAT}`;
+    return `Je prépare mes partiels sur ${courseLine(ch)}. Je t'envoie le PDF de mon cours.
+Invente un sujet d'examen blanc de 15 questions, comme une vraie annale de fac.
+
+Format de mes partiels : ${type}.
+Règles :
+- Niveau examen : mélange questions de cours, pièges classiques et questions d'application${/clinique/i.test(type) ? " (avec de courts cas cliniques)" : ""}.
+- Couvre tout le cours, en insistant sur les passages surlignés.
+- N'invente aucune notion qui n'est pas dans le cours.${st.example ? `
+- Imite le style, la longueur et le niveau de ces questions tirées d'une ancienne annale :
+"""
+${st.example.slice(0, 5000)}
+"""` : ""}
+${QCM_FORMAT}${ficheBit(ch)}`;
+  }
+  function podPrompt(ch) {
+    return `Je révise ${courseLine(ch)}. Je t'envoie le PDF de mon cours.
+Écris le script d'un mini-podcast de révision de 4 à 6 minutes, qui sera lu à voix haute par une voix de synthèse.
+
+Règles :
+- Analyse le cours et résume-le en mettant en avant les points les plus importants (en priorité les passages surlignés).
+- Ton vivant et clair, comme un ami qui explique le cours. Tutoie l'auditeur.
+- Phrases courtes. Pas de titres, pas de listes, pas d'emojis, pas de tableaux : uniquement du texte à dire.
+- Écris les sigles et les unités comme on les prononce.
+- Termine par « Les 5 choses à retenir » en 5 phrases courtes.
+- N'invente rien : utilise seulement ce qui est dans le cours.
+Réponds uniquement avec le texte du podcast.${ficheBit(ch)}`;
+  }
+  function parseQcm(text) {
+    const out = []; let cur = null, field = null;
+    const push = () => { if (cur && cur.opts.length >= 2 && cur.ok.length) out.push(cur); cur = null; };
+    text.split(/\r?\n/).forEach(raw => {
+      const line = raw.trim().replace(/\*\*/g, "").replace(/^#+\s*/, "");
+      let m;
+      if (!line) return;
+      if ((m = line.match(/^(?:Q|Question)\s*\d*\s*[:.)-]\s*(.+)$/i))) { push(); cur = { q: m[1].trim(), opts: [], ok: [], exp: "" }; field = "q"; }
+      else if (cur && (m = line.match(/^(?:[-•]\s*)?([A-Ea-e])\s*[).:-]\s+(.+)$/)) && field !== "exp") { cur.opts.push(m[2].trim()); field = "opt"; }
+      else if (cur && (m = line.match(/^(?:Bonnes?\s+r[ée]ponses?|R[ée]ponses?\s*(?:justes?)?|Correction|Corrig[ée])\s*[:.-]\s*(.+)$/i))) { cur.ok = [...new Set((m[1].toUpperCase().match(/\b[A-E]\b/g) || []).map(l => l.charCodeAt(0) - 65))].filter(i => i < cur.opts.length); field = "ok"; }
+      else if (cur && (m = line.match(/^Explications?\s*[:.-]\s*(.*)$/i))) { cur.exp = m[1].trim(); field = "exp"; }
+      else if (cur && field === "exp") cur.exp += " " + line;
+      else if (cur && field === "q") cur.q += "\n" + line;
+      else if (cur && field === "opt" && cur.opts.length) cur.opts[cur.opts.length - 1] += " " + line;
+    });
+    push();
+    return out.map(x => ({ id: uid(), q: x.q.slice(0, 1500), opts: x.opts.slice(0, 6).map(o => o.slice(0, 400)), ok: x.ok, exp: x.exp.slice(0, 1200) }));
+  }
+  const QCM_ERR = t => t.trim() ? "Je n'ai trouvé aucune question. Chaque QCM doit commencer par « Q : », puis les propositions A) à E), puis « Réponses : »." : "Colle d'abord la réponse de ton IA dans la case.";
+
+  let aiTab = "cards";
+  function setAiTab(t) {
+    if (aiTab !== t) stopPod(); aiTab = t;
+    document.querySelectorAll(".ai-tab").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t));
+    document.querySelectorAll(".ai-panel").forEach(p => p.hidden = p.dataset.panel !== t);
+    $("cardsBox").hidden = t !== "cards";
+    renderAi();
+  }
+  document.querySelectorAll(".ai-tab").forEach(b => b.onclick = () => setAiTab(b.dataset.tab));
+  document.querySelectorAll("[data-go-tab]").forEach(b => b.onclick = () => { setAiTab(b.dataset.goTab); $("aiCard").scrollIntoView({ behavior: "smooth", block: "start" }); });
+  function renderAi() {
+    const ch = curCh(); if (!ch) return;
+    // podcast
+    const hasPod = !!(ch.podcast || "").trim();
+    $("podPlayer").hidden = !hasPod; $("podMake").hidden = hasPod && !podRedo;
+    if (hasPod && !podSentences.length) showPodText(ch);
+    // QCM
+    const n = (ch.qcm || []).length;
+    $("qcmCount").textContent = n ? `${n} QCM${ch.qcmBest != null ? ` · ton meilleur score : ${ch.qcmBest} %` : ""}` : "";
+    $("qcmStart").hidden = $("qcmClear").hidden = $("qcmMore").hidden = !n;
+    if (!qcmAdding) $("qcmMake").hidden = !!n;
+    // annales
+    const st = styleOf(ch);
+    $("styleFor").textContent = subOf(ch).ue || subOf(ch).name;
+    $("styleState").textContent = st.type ? "· enregistré ✓" : "· à régler une fois";
+    if (document.activeElement !== $("styleExample")) { $("styleType").value = st.type || $("styleType").options[0].value; $("styleExample").value = st.example || ""; }
+    const al = $("annList"); al.innerHTML = "";
+    (ch.annales || []).forEach(a => {
+      const el = document.createElement("div"); el.className = "ann";
+      el.innerHTML = `<div style="min-width:0"><b>${esc(a.title)}</b><span>${a.items.length} questions${a.best != null ? ` · meilleure note : ${a.best}/20` : " · pas encore fait"}</span></div><span class="row" style="flex-wrap:nowrap"><button class="btn primary small" type="button">Faire</button><button class="btn ghost small" type="button" aria-label="Supprimer ce sujet">✕</button></span>`;
+      const [go, del] = el.querySelectorAll("button");
+      go.onclick = () => startExam(a); del.onclick = () => { ch.annales = ch.annales.filter(x => x !== a); save(); renderAi(); };
+      al.appendChild(el);
+    });
+  }
+
+  // QCM : entraînement, une question à la fois avec correction immédiate
+  let qcmAdding = false;
+  $("qcmCopy").onclick = () => { const ch = curCh(); if (ch) copyText(qcmPrompt(ch), "qcmCopied"); };
+  $("qcmAdd").onclick = () => {
+    const ch = curCh(); if (!ch) return;
+    const found = parseQcm($("qcmText").value);
+    if (!found.length) { $("qcmMsg").textContent = QCM_ERR($("qcmText").value); return; }
+    const have = new Set((ch.qcm || []).map(x => x.q.toLowerCase()));
+    const fresh = found.filter(x => !have.has(x.q.toLowerCase()));
+    (ch.qcm = ch.qcm || []).push(...fresh); save();
+    $("qcmText").value = ""; $("qcmMsg").textContent = `${fresh.length} QCM ajouté${fresh.length > 1 ? "s" : ""} ✓`; qcmAdding = false; renderAi();
+  };
+  $("qcmMore").onclick = () => { qcmAdding = true; $("qcmMake").hidden = false; $("qcmMsg").textContent = ""; };
+  $("qcmClear").onclick = () => { const ch = curCh(); if (!ch) return; if ($("qcmClear").dataset.sure !== "1") { $("qcmClear").dataset.sure = "1"; $("qcmClear").textContent = "Sûr ? Effacer les QCM"; setTimeout(() => { $("qcmClear").dataset.sure = ""; $("qcmClear").textContent = "Effacer"; }, 3000); return; } ch.qcm = []; delete ch.qcmBest; $("qcmClear").dataset.sure = ""; $("qcmClear").textContent = "Effacer"; save(); renderAi(); };
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const L = i => String.fromCharCode(65 + i);
+  function qBlock(item, idx, total, picked, reveal, onToggle) {
+    const box = document.createElement("div"); box.className = "qq";
+    box.innerHTML = `<div class="qn">Question ${idx + 1}/${total}${item.ok.length > 1 ? " · plusieurs réponses justes possibles" : ""}</div><div class="qt"></div>`;
+    box.querySelector(".qt").textContent = item.q;
+    item.opts.forEach((o, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "qopt";
+      b.innerHTML = `<b>${L(i)}</b><span></span>`; b.querySelector("span").textContent = o;
+      b.setAttribute("aria-pressed", picked.has(i));
+      if (reveal) { b.disabled = true; const ok = item.ok.includes(i); if (ok && picked.has(i)) b.classList.add("good"); else if (!ok && picked.has(i)) b.classList.add("bad"); else if (ok) b.classList.add("miss"); }
+      else b.onclick = () => { picked.has(i) ? picked.delete(i) : picked.add(i); b.setAttribute("aria-pressed", picked.has(i)); onToggle && onToggle(); };
+      box.appendChild(b);
+    });
+    if (reveal) {
+      const right = item.ok.length === picked.size && item.ok.every(i => picked.has(i));
+      const e = document.createElement("div"); e.className = "qexp";
+      e.textContent = (right ? "✅ Juste ! " : "❌ Raté. ") + "Réponse : " + item.ok.map(L).join(", ") + (item.exp ? "\n" + item.exp : "");
+      box.appendChild(e);
+    }
+    return box;
+  }
+  const isRight = (item, picked) => item.ok.length === picked.size && item.ok.every(i => picked.has(i));
+  let qplay = null;
+  $("qcmStart").onclick = () => { const ch = curCh(); if (!ch || !(ch.qcm || []).length) return; qplay = { items: shuffle(ch.qcm), i: 0, good: 0, picked: new Set(), reveal: false }; $("qcmHome").hidden = true; $("qcmPlay").hidden = false; drawQcm(); };
+  function drawQcm() {
+    const box = $("qcmPlay"); box.innerHTML = "";
+    if (qplay.i >= qplay.items.length) {
+      const pct = Math.round(qplay.good / qplay.items.length * 100), ch = curCh();
+      if (ch && (ch.qcmBest == null || pct > ch.qcmBest)) { ch.qcmBest = pct; save(); }
+      box.innerHTML = `<div class="qscore"><div class="big">${pct} %</div><div>${qplay.good} bonne${qplay.good > 1 ? "s" : ""} réponse${qplay.good > 1 ? "s" : ""} sur ${qplay.items.length}</div><div class="row"><button class="btn primary" id="qcmAgain" type="button">Recommencer</button><button class="btn ghost" id="qcmQuit" type="button">Terminer</button></div></div>`;
+      $("qcmAgain").onclick = () => $("qcmStart").onclick();
+      $("qcmQuit").onclick = () => { qplay = null; $("qcmPlay").hidden = true; $("qcmHome").hidden = false; renderAi(); };
+      return;
+    }
+    const it = qplay.items[qplay.i];
+    box.appendChild(qBlock(it, qplay.i, qplay.items.length, qplay.picked, qplay.reveal, () => { $("qcmValid").disabled = !qplay.picked.size; }));
+    const row = document.createElement("div"); row.className = "row";
+    row.innerHTML = qplay.reveal ? `<button class="btn primary" id="qcmNext" type="button">${qplay.i + 1 < qplay.items.length ? "Question suivante →" : "Voir mon score"}</button>` : `<button class="btn primary" id="qcmValid" type="button" ${qplay.picked.size ? "" : "disabled"}>Valider</button><button class="btn ghost small" id="qcmStop" type="button">Arrêter</button>`;
+    box.appendChild(row);
+    if (qplay.reveal) $("qcmNext").onclick = () => { qplay.i++; qplay.picked = new Set(); qplay.reveal = false; drawQcm(); };
+    else { $("qcmValid").onclick = () => { if (isRight(it, qplay.picked)) qplay.good++; qplay.reveal = true; drawQcm(); }; $("qcmStop").onclick = () => { qplay.items = qplay.items.slice(0, qplay.i); drawQcm(); }; }
+  }
+
+  // Annales : sujet complet, correction à la fin, note sur 20
+  let annReal = false;
+  $("styleSave").onclick = () => { const ch = curCh(); if (!ch) return; state.examStyle = state.examStyle || {}; state.examStyle[styleKey(ch)] = { type: $("styleType").value, example: $("styleExample").value.trim().slice(0, 6000) }; save(); $("styleSaved").hidden = false; setTimeout(() => $("styleSaved").hidden = true, 1500); renderAi(); };
+  function openAnn(real) { annReal = real; $("annMake").hidden = false; $("annMsg").textContent = ""; $("annMode").textContent = real ? "📄 Transformer une vraie annale en sujet" : "✨ Sujet type annale inventé à partir de ton cours" + (styleOf(curCh()).type ? "" : " (règle le format de tes partiels juste au-dessus pour plus de réalisme)"); $("annWhat").textContent = real ? "avec le PDF de l'annale" : "avec le PDF de ton cours"; }
+  $("annNew").onclick = () => openAnn(false);
+  $("annReal").onclick = () => openAnn(true);
+  $("annCopy").onclick = () => { const ch = curCh(); if (ch) copyText(annPrompt(ch, annReal), "annCopied"); };
+  $("annAdd").onclick = () => {
+    const ch = curCh(); if (!ch) return;
+    const items = parseQcm($("annText").value);
+    if (!items.length) { $("annMsg").textContent = QCM_ERR($("annText").value); return; }
+    const k = (ch.annales || []).length + 1;
+    (ch.annales = ch.annales || []).push({ id: uid(), title: (annReal ? "Annale importée" : "Sujet type annale") + " n°" + k, real: annReal, date: TODAY, items });
+    save(); $("annText").value = ""; $("annMake").hidden = true; renderAi();
+  };
+  let exam = null;
+  function startExam(a) { exam = { a, picks: a.items.map(() => new Set()), done: false }; $("annPlay").hidden = false; drawExam(); $("annPlay").scrollIntoView({ behavior: "smooth", block: "start" }); }
+  function drawExam() {
+    const box = $("annPlay"); box.innerHTML = "";
+    const head = document.createElement("div"); head.className = "row"; head.style.justifyContent = "space-between";
+    let score = 0;
+    if (exam.done) { score = exam.a.items.filter((it, i) => isRight(it, exam.picks[i])).length; }
+    const note = Math.round(score / exam.a.items.length * 200) / 10;
+    head.innerHTML = `<h3>${esc(exam.a.title)}</h3>` + (exam.done ? `<span class="pill ok" style="font-size:0.9rem">${String(note).replace(".", ",")}/20</span>` : `<span class="small muted">Réponds à tout, la correction arrive à la fin</span>`);
+    box.appendChild(head);
+    exam.a.items.forEach((it, i) => box.appendChild(qBlock(it, i, exam.a.items.length, exam.picks[i], exam.done)));
+    const row = document.createElement("div"); row.className = "row";
+    row.innerHTML = exam.done ? `<button class="btn primary" id="annAgain" type="button">Refaire ce sujet</button><button class="btn ghost" id="annClose" type="button">Fermer</button>` : `<button class="btn primary big" id="annSubmit" type="button">Rendre ma copie</button><button class="btn ghost" id="annClose" type="button">Abandonner</button>`;
+    box.appendChild(row);
+    if (exam.done) $("annAgain").onclick = () => startExam(exam.a);
+    else $("annSubmit").onclick = () => {
+      exam.done = true;
+      const s2 = exam.a.items.filter((it, i) => isRight(it, exam.picks[i])).length, n2 = Math.round(s2 / exam.a.items.length * 200) / 10;
+      if (exam.a.best == null || n2 > exam.a.best) exam.a.best = n2;
+      save(); drawExam(); renderAi(); box.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+    $("annClose").onclick = () => { exam = null; box.hidden = true; box.innerHTML = ""; };
+  }
+
+  // Podcast : le téléphone lit le résumé à voix haute (voix intégrée, gratuite)
+  let podSentences = [], podIdx = 0, podOn = false, podRedo = false;
+  const synth = window.speechSynthesis;
+  function showPodText(ch) {
+    podSentences = (ch.podcast || "").replace(/\s+/g, " ").match(/[^.!?…]+[.!?…]*\s*/g) || [];
+    $("podText").innerHTML = podSentences.map((t, i) => `<span data-i="${i}">${esc(t)}</span>`).join("");
+    $("podText").querySelectorAll("span").forEach(sp => sp.onclick = () => { podIdx = +sp.dataset.i; if (podOn) { synth.cancel(); speakNext(); } else markPod(); });
+    const words = (ch.podcast || "").split(/\s+/).length;
+    $("podInfo").textContent = `≈ ${Math.max(1, Math.round(words / 150))} min d'écoute · clique sur une phrase pour reprendre à cet endroit`;
+  }
+  function markPod() { $("podText").querySelectorAll("span").forEach(sp => sp.classList.toggle("on", +sp.dataset.i === podIdx && (podOn || podIdx > 0))); const on = $("podText").querySelector("span.on"); if (on) on.scrollIntoView({ block: "nearest" }); }
+  function frVoice() { const v = synth ? synth.getVoices() : []; return v.find(x => /^fr(-|_)FR/i.test(x.lang) && /Google|Amélie|Thomas|Audrey|Natural|Premium|Enhanced/i.test(x.name)) || v.find(x => /^fr/i.test(x.lang)); }
+  function speakNext() {
+    if (!podOn) return;
+    if (podIdx >= podSentences.length) { podOn = false; podIdx = 0; $("podPlay").textContent = "▶ Réécouter"; markPod(); return; }
+    const u = new SpeechSynthesisUtterance(podSentences[podIdx]);
+    u.lang = "fr-FR"; const v = frVoice(); if (v) u.voice = v; u.rate = +$("podRate").value || 1;
+    u.onend = () => { if (podOn) { podIdx++; speakNext(); } };
+    markPod(); synth.speak(u);
+  }
+  function stopPod() { if (synth) synth.cancel(); podOn = false; if ($("podPlay")) $("podPlay").textContent = podIdx ? "▶ Reprendre" : "▶ Écouter"; }
+  $("podPlay").onclick = () => {
+    if (!synth) { $("podInfo").textContent = "Ton navigateur ne sait pas lire à voix haute. Essaie Chrome, Safari ou Edge."; return; }
+    if (podOn) { podOn = false; synth.cancel(); $("podPlay").textContent = "▶ Reprendre"; return; }
+    podOn = true; $("podPlay").textContent = "⏸ Pause"; speakNext();
+  };
+  $("podStop").onclick = () => { podIdx = 0; stopPod(); markPod(); };
+  $("podRate").onchange = () => { if (podOn) { synth.cancel(); speakNext(); } };
+  $("podCopy").onclick = () => { const ch = curCh(); if (ch) copyText(podPrompt(ch), "podCopied"); };
+  $("podAdd").onclick = () => {
+    const ch = curCh(); if (!ch) return;
+    const t = $("podScript").value.replace(/\*\*|^#+\s*/gm, "").trim();
+    if (t.split(/\s+/).length < 40) { $("podMsg").textContent = t ? "C'est un peu court pour un podcast : colle tout le texte écrit par l'IA." : "Colle d'abord le texte écrit par ton IA dans la case."; return; }
+    ch.podcast = t.slice(0, 20000); save(); $("podScript").value = ""; $("podMsg").textContent = ""; podRedo = false; podIdx = 0; podSentences = []; renderAi();
+  };
+  $("podRedo").onclick = () => { podRedo = true; stopPod(); $("podMake").hidden = false; $("podMsg").textContent = "Le nouveau texte remplacera l'ancien podcast."; };
   // ---------- Partiels : compte à rebours par UE ou par matière ----------
   const examChapters = ex => state.chapters.filter(ch => { const sb = subOf(ch); return ex.target === "all" || (ex.target.startsWith("ue:") ? (sb.ue || "") === ex.target.slice(3) : ex.target === "sub:" + sb.id); });
   function examLabel(ex) {
@@ -2527,7 +2892,7 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
   }
 
   // mise à jour automatique : si le site a changé depuis que ce navigateur l'a gardé en mémoire, on recharge la nouvelle version
-  const BUILD = "b-20261209-0105";
+  const BUILD = "b-20261209-0130";
   (async () => {
     try {
       const r = await fetch(location.pathname + "?maj=" + Date.now(), { cache: "no-store" });
