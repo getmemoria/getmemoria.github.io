@@ -1044,16 +1044,32 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
     for (let k = 1; k <= horizon; k++) { const d = addDays(TODAY, k); const n = itemsOn(d).length; if (n > state.maxPerDay) out.push([d, n]); }
     return out;
   }
+  // lissage : on étale les grands J (J14, J30…), un J entre 4 et 7 peut glisser d'un jour au plus,
+  // les J0 à J3 ne bougent jamais (ils doivent être faits le jour prévu), les « Important » non plus
+  const smoothRange = r => r.important || r.j <= 3 ? 0 : r.j <= 7 ? Math.max(0, 1 - (r.smoothed || 0)) : Math.max(2, Math.round(r.j / 4));
   function smooth() {
     const max = state.maxPerDay; if (!max) return;
     const backup = JSON.stringify(state.chapters);
-    let moved = 0;
+    let moved = 0; const stuck = new Set();
     for (let k = 0; k < 90; k++) {
       const day = addDays(TODAY, k);
-      const items = itemsOn(day).sort(priority);
-      items.slice(max).forEach(([ch, r]) => { moveReview(ch, r, addDays(day, 1)); moved++; });
+      let items = itemsOn(day);
+      if (items.length <= max) continue;
+      // on choisit d'abord les plus grands J à déplacer…
+      const movers = items.filter(([, r]) => smoothRange(r) > 0).sort((a, b) => b[1].j - a[1].j).slice(0, items.length - max);
+      // …puis on place en premier ceux qui ont le moins de choix (un J7 n'a que le lendemain)
+      movers.sort((a, b) => smoothRange(a[1]) - smoothRange(b[1]));
+      for (const [ch, r] of movers) {
+        const range = smoothRange(r);
+        let target = null;
+        for (let d = 1; d <= range; d++) { const t = addDays(day, d); if (itemsOn(t).length < max) { target = t; break; } }
+        if (!target) continue;
+        const delta = daysBetween(r.date < TODAY ? TODAY : r.date, target);
+        moveReview(ch, r, target); r.smoothed = (r.smoothed || 0) + delta; moved++;
+      }
+      if (itemsOn(day).length > max) stuck.add(day);
     }
-    lastSmooth = { moved, backup };
+    lastSmooth = { moved, backup, stuck: [...stuck].slice(0, 5) };
     save(); render();
   }
   const shortDay = d => { const [y, m, dd] = d.split("-").map(Number); return new Date(y, m - 1, dd).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" }); };
@@ -1144,16 +1160,17 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
     const over = overloadedDays(14);
     if (lastSmooth) {
       al.className = "alert good"; al.hidden = false;
+      const stuckMsg = lastSmooth.stuck && lastSmooth.stuck.length ? `<span class="small">Encore chargé (${lastSmooth.stuck.map(shortDay).join(", ")}) : ces jours-là, il reste surtout des J0, J3 ou « Important », qu'on ne déplace pas pour respecter la méthode.</span>` : "";
       al.innerHTML = lastSmooth.moved
-        ? `<span><strong>${lastSmooth.moved} révision${lastSmooth.moved > 1 ? "s" : ""} déplacée${lastSmooth.moved > 1 ? "s" : ""}</strong> sur les jours suivants. Aucune journée ne dépasse maintenant ${state.maxPerDay} révisions.</span><div class="row"><button class="btn small" id="undoSmooth">Annuler</button></div>`
-        : `<span>Rien à déplacer : aucune journée ne dépasse ${state.maxPerDay} révisions.</span>`;
+        ? `<span><strong>${lastSmooth.moved} révision${lastSmooth.moved > 1 ? "s" : ""} déplacée${lastSmooth.moved > 1 ? "s" : ""}</strong> sur les jours suivants (les grands J d'abord).</span>${stuckMsg}<div class="row"><button class="btn small" id="undoSmooth">Annuler</button></div>`
+        : `<span>Rien à déplacer.</span>${stuckMsg}`;
       const u = $("undoSmooth"); if (u) u.onclick = () => { state.chapters = JSON.parse(lastSmooth.backup); lastSmooth = null; save(); render(); };
     } else if (state.maxPerDay && (due.length > state.maxPerDay || over.length)) {
       al.className = "alert"; al.hidden = false;
       let html = "";
       if (due.length > state.maxPerDay) html += `<span><strong>Tu as ${due.length} révisions aujourd'hui</strong> pour un maximum de ${state.maxPerDay}.</span>`;
       if (over.length) html += `<span>Jours chargés à venir :</span><ul>${over.map(([d, n]) => `<li>${shortDay(d)} : ${n} révisions</li>`).join("")}</ul>`;
-      html += `<div class="row"><button class="btn small primary" id="smoothBtn">Lisser mes révisions</button><span class="small">Les moins urgentes passent aux jours suivants, les « Important » et les J0 restent.</span></div>`;
+      html += `<div class="row"><button class="btn small primary" id="smoothBtn">Lisser mes révisions</button><span class="small">On étale les grands J (J14, J30…). Les J7 bougent d'un jour au plus, les J0 et J3 restent le jour prévu.</span></div>`;
       al.innerHTML = html;
       $("smoothBtn").onclick = smooth;
     } else al.hidden = true;
@@ -2262,7 +2279,7 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
   }
 
   // mise à jour automatique : si le site a changé depuis que ce navigateur l'a gardé en mémoire, on recharge la nouvelle version
-  const BUILD = "b-20261208-2300";
+  const BUILD = "b-20261208-2330";
   (async () => {
     try {
       const r = await fetch(location.pathname + "?maj=" + Date.now(), { cache: "no-store" });
