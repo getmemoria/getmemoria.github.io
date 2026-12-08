@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#b9a7e8">
+<meta name="theme-color" content="#3b5bdb">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -27,8 +27,9 @@
   --muted: #6e6a80;
   --line: #e6e3ee;
   --accent: #b9a7e8;        /* remplacé par le choix de l'étudiant */
-  --accent-soft: #efeafb;
-  --accent-ink: #4b3a86;
+  --accent-soft: var(--th-soft, #e5ebff);
+  --accent-ink: var(--th-ink, #2f4ac0);
+  --on-accent: #fff;
   --ok: #3f8f6b;
   --ok-soft: #e1f3ea;
   --late: #b4553d;
@@ -72,7 +73,7 @@ h3 { font-family: var(--font-display); font-weight: 500; font-size: 1.05rem; mar
 .swatch { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--line); cursor: pointer; padding: 0; }
 .swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--fg); }
 header { position: relative; flex-wrap: nowrap; }
-.install-btn { display: inline-flex; align-items: center; gap: 6px; border: 0; background: var(--accent); color: var(--accent-ink); border-radius: 12px; padding: 9px 12px; cursor: pointer; font: 600 0.9rem var(--font-body); white-space: nowrap; box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 45%, transparent); }
+.install-btn { display: inline-flex; align-items: center; gap: 6px; border: 0; background: var(--accent); color: var(--on-accent); border-radius: 12px; padding: 9px 12px; cursor: pointer; font: 600 0.9rem var(--font-body); white-space: nowrap; box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 45%, transparent); }
 .install-btn:hover { filter: brightness(0.97); }
 .install-btn i { font-style: normal; }
 @media (max-width: 520px) { .install-btn .lg { display: none; } #installTop { padding: 9px 10px; } }
@@ -144,7 +145,7 @@ button.btn.warn[aria-pressed="true"] { background: var(--late-soft); color: var(
 select { font: 400 0.95rem var(--font-body); color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; }
 .linkbox { display: flex; flex-direction: column; gap: 8px; }
 a.btn { text-decoration: none; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: 600 0.9rem var(--font-body); padding: 9px 14px; border-radius: 10px; }
-a.btn.primary { background: var(--accent); border-color: var(--accent); color: #1f1a33; }
+a.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .task .meta a { color: var(--accent-ink); font-weight: 600; text-decoration: none; }
 .task .meta a:hover { text-decoration: underline; }
 .viewer { position: fixed; inset: 0; z-index: 50; background: var(--bg); display: flex; flex-direction: column; }
@@ -167,7 +168,7 @@ button.btn.big { padding: 13px 22px; font-size: 1rem; border-radius: 12px; }
 .jrow { position: relative; display: flex; justify-content: space-between; gap: 4px; }
 .jrow::before { content: ""; position: absolute; left: 22px; right: 22px; top: 21px; height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--accent), var(--accent-soft)); }
 .jdot { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; min-width: 0; }
-.jdot b { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #1f1a33; font: 700 0.85rem var(--font-body); box-shadow: 0 0 0 4px var(--surface); }
+.jdot b { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); font: 700 0.85rem var(--font-body); box-shadow: 0 0 0 4px var(--surface); }
 .jdot span { font-size: 0.7rem; color: var(--muted); line-height: 1.2; }
 .jline figcaption { font-size: 0.85rem; color: var(--muted); }
 .steps { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; gap: 10px; }
@@ -197,7 +198,7 @@ input[type="number"] { font: 400 0.95rem var(--font-body); color: var(--fg); bac
 .pill.ok { background: var(--ok-soft); color: var(--ok); }
 .pill.todo { background: transparent; border: 1px dashed var(--line); color: var(--muted); }
 button.btn { border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: 600 0.9rem var(--font-body); padding: 9px 14px; border-radius: 10px; cursor: pointer; }
-button.btn.primary { background: var(--accent); border-color: var(--accent); color: #1f1a33; }
+button.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 button.btn.ghost { background: transparent; }
 button.btn:hover { filter: brightness(0.97); }
 button.btn:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -227,16 +228,37 @@ textarea { resize: vertical; line-height: 1.6; }
 @media (prefers-reduced-motion: no-preference) { .task, .sub-card { transition: transform .15s ease; } .task:hover { transform: translateY(-1px); } }
 
 /* ---------- Nouvelle DA : fond gris doux, cartes arrondies sans bordure, barre latérale colorée ---------- */
-:root { --bg: #f1f2f7; --line: #e3e4ee; --side: color-mix(in srgb, var(--accent) 52%, #262046); --shadow: 0 1px 2px rgba(30, 30, 60, .04), 0 6px 20px rgba(30, 30, 60, .06); }
-:root[data-theme="dark"] { --bg: #18171f; --side: color-mix(in srgb, var(--accent) 35%, #15131f); --shadow: none; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #18171f; --side: color-mix(in srgb, var(--accent) 35%, #15131f); --shadow: none; } }
+:root { --bg: #eef1f8; --line: #e3e6f0; --side: var(--th-side, #3b5bdb); --shadow: 0 1px 2px rgba(30, 30, 60, .04), 0 6px 20px rgba(30, 30, 60, .06); }
+:root[data-theme="dark"] { --bg: #18171f; --side: color-mix(in srgb, var(--th-side, #3b5bdb) 45%, #14131c); --shadow: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #18171f; --side: color-mix(in srgb, var(--th-side, #3b5bdb) 45%, #14131c); --shadow: none; } }
 .card { border-color: transparent; border-radius: 20px; padding: 20px; box-shadow: var(--shadow); }
 .task { border-color: transparent; border-radius: 16px; box-shadow: var(--shadow); }
 .sub-card { border-color: transparent; border-radius: 18px; box-shadow: var(--shadow); border-top: 5px solid var(--sub, var(--accent)); }
 .sub-card:hover { border-color: transparent; border-top-color: var(--sub, var(--accent)); transform: translateY(-2px); }
 button.btn, a.btn { border-radius: 12px; }
 input[type="text"], input[type="email"], input[type="password"], textarea, select { border-radius: 12px; }
-#view-today > .card:first-child { background: linear-gradient(120deg, var(--accent-soft), var(--surface) 75%); }
+.hero { position: relative; overflow: hidden; flex-direction: row; align-items: center; justify-content: space-between; gap: 20px; padding: 26px 28px; }
+.hero::before, .hero::after { content: ""; position: absolute; border-radius: 50%; background: var(--accent-soft); pointer-events: none; }
+.hero::before { width: 230px; height: 230px; right: 120px; top: -110px; }
+.hero::after { width: 150px; height: 150px; right: -40px; bottom: -70px; }
+.hero::before, .hero::after { z-index: 0; }
+.hero > * { position: relative; z-index: 1; }
+.hero-date { color: var(--muted); font-weight: 600; font-size: 0.85rem; }
+.hero h2 { font-size: clamp(1.4rem, 3.4vw, 1.9rem); letter-spacing: -0.02em; margin: 2px 0 4px; }
+.hero p { margin: 0 0 14px; color: var(--muted); max-width: 46ch; }
+.hero-go { border: 0; background: var(--accent); color: var(--on-accent); font: 700 0.95rem var(--font-body); padding: 11px 18px; border-radius: 12px; cursor: pointer; box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 35%, transparent); }
+.hero-go:hover { filter: brightness(1.05); }
+.hero-n { text-align: center; flex: none; }
+.hero-n .count { font-size: 4rem; color: var(--accent); }
+.hero-n small { display: block; color: var(--muted); font-weight: 600; margin-top: 4px; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.stat { gap: 2px; padding: 16px 18px; }
+.stat .ic { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-soft); font-size: 1.05rem; margin-bottom: 6px; }
+.stat .n { font-family: var(--font-display); font-weight: 700; font-size: 1.7rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stat .l { color: var(--muted); font-size: 0.82rem; }
+@media (max-width: 600px) { .stats { gap: 8px; } .stat { padding: 12px; } .stat .n { font-size: 1.3rem; } .stat .ic { width: 30px; height: 30px; font-size: 0.9rem; } .hero { padding: 20px; } .hero-n .count { font-size: 3rem; } }
+@media (max-width: 600px) { .hero::before { width: 160px; height: 160px; right: -50px; top: -80px; } .hero::after { display: none; } }
+@media (max-width: 420px) { .hero { flex-direction: column-reverse; align-items: flex-start; gap: 8px; } .hero-n { display: flex; align-items: baseline; gap: 8px; } .hero-n small { margin: 0; } }
 .menu-btn { border-color: transparent; box-shadow: var(--shadow); }
 .menu-subs { border-top: 1px solid var(--line); margin-top: 4px; padding: 8px 4px 2px; display: flex; flex-direction: column; gap: 2px; max-height: 40vh; overflow-y: auto; }
 .menu-subs .side-h { color: var(--muted); padding: 2px 10px 4px; }
@@ -259,12 +281,12 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
   body.has-side #pageName { font-family: var(--font-display); font-weight: 700; font-size: 1.6rem; color: var(--fg); letter-spacing: -0.02em; }
   .side { position: fixed; z-index: 15; top: 16px; bottom: 16px; left: 16px; width: 250px; flex-direction: column; gap: 18px; padding: 26px 0 18px 14px; background: var(--side); color: #fff; border-radius: 28px; box-shadow: 0 10px 30px color-mix(in srgb, var(--side) 35%, transparent); overflow: hidden; }
   .side-brand { font-family: var(--font-display); font-weight: 700; font-size: 1.55rem; letter-spacing: -0.02em; padding: 0 22px 4px 12px; }
-  .side-brand span { color: color-mix(in srgb, var(--accent) 55%, #fff); }
+  .side-brand span { color: var(--dot); }
   .side-nav { display: flex; flex-direction: column; gap: 2px; }
   .side-item { display: flex; align-items: center; gap: 12px; border: 0; background: transparent; color: rgba(255,255,255,.86); font: 600 0.95rem var(--font-body); padding: 11px 14px; border-radius: 14px 0 0 14px; cursor: pointer; text-align: left; position: relative; }
   .side-item:hover { background: rgba(255,255,255,.1); color: #fff; }
   .side-item[aria-current="page"] { background: var(--bg); color: var(--fg); }
-  .side-item[aria-current="page"] svg { color: var(--side); }
+  .side-item[aria-current="page"] svg { color: var(--accent); }
   .side-item[aria-current="page"]::before, .side-item[aria-current="page"]::after { content: ""; position: absolute; right: 0; width: 18px; height: 18px; background: transparent; pointer-events: none; }
   .side-item[aria-current="page"]::before { top: -18px; border-bottom-right-radius: 14px; box-shadow: 6px 6px 0 6px var(--bg); }
   .side-item[aria-current="page"]::after { bottom: -18px; border-top-right-radius: 14px; box-shadow: 6px -6px 0 6px var(--bg); }
@@ -274,7 +296,8 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
   .side .sub-link { color: rgba(255,255,255,.9); }
   .side .sub-link:hover { background: rgba(255,255,255,.1); }
   .side .sub-link[aria-current="page"] { background: rgba(255,255,255,.2); color: #fff; }
-  .side .sub-link b { background: #fff; color: var(--late); }
+  .side .sub-link i { box-shadow: 0 0 0 2px rgba(255,255,255,.85); }
+  .side .sub-link b { background: var(--dot); color: #16213e; }
   .side .empty-subs { color: rgba(255,255,255,.7); font-size: 0.85rem; padding: 4px 12px; }
   .side-add { border: 1px dashed rgba(255,255,255,.4); background: transparent; color: #fff; font: 600 0.88rem var(--font-body); padding: 10px 12px; border-radius: 12px; cursor: pointer; }
   .side-add:hover { background: rgba(255,255,255,.1); }
@@ -403,14 +426,19 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
 
   <!-- AUJOURD'HUI -->
   <section id="view-today" class="wrap" style="gap:16px">
-    <div class="card">
-      <div class="row" style="justify-content:space-between">
-        <div>
-          <div class="muted small" id="todayDate"></div>
-          <h2>Tes J du jour</h2>
-        </div>
-        <div class="count" id="todayCount">0</div>
+    <div class="card hero" id="todayHero">
+      <div>
+        <div class="hero-date" id="todayDate"></div>
+        <h2 id="heroTitle">Salut 👋 prêt à réviser ?</h2>
+        <p id="heroSub"></p>
+        <button class="hero-go" id="heroGo" type="button">Commencer mes révisions →</button>
       </div>
+      <div class="hero-n"><span class="count" id="todayCount">0</span><small>J du jour</small></div>
+    </div>
+    <div class="stats" id="todayStats">
+      <div class="card stat"><div class="ic" aria-hidden="true">🔥</div><div class="n" id="stStreak">0</div><div class="l" id="stStreakL">jour d'affilée</div></div>
+      <div class="card stat"><div class="ic" aria-hidden="true">✅</div><div class="n" id="stDone">0</div><div class="l">révisions faites</div></div>
+      <div class="card stat"><div class="ic" aria-hidden="true">📝</div><div class="n" id="stFiches">0</div><div class="l">fiches écrites</div></div>
     </div>
     <div class="card" id="maxSetup" hidden>
       <h3>Combien de révisions maximum par jour ?</h3>
@@ -780,8 +808,17 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
 (function () {
   // ---------- Réglages ----------
   const J_DEFAUT = [0, 3, 7, 14, 30];
-  const ACCENTS = { Lavande: "#b9a7e8", Menthe: "#9fd8c0", Pêche: "#f5b998", Ciel: "#9cc7ec", Rose: "#f1a7c3" };
-  const SUB_COLORS = ["#b9a7e8", "#9fd8c0", "#f5b998", "#9cc7ec", "#f1a7c3", "#e8d58f"];
+  // thèmes : une couleur forte, la barre latérale, une teinte douce et des nuances de la même famille pour les matières
+  const THEMES = {
+    Bleu:    { c: "#3b5bdb", side: "#3b5bdb", soft: "#e5ebff", ink: "#2f4ac0", dot: "#ffd43b", subs: ["#3b5bdb", "#748ffc", "#15aabf", "#91a7ff", "#4263eb", "#66d9e8"] },
+    Violet:  { c: "#6c5ce7", side: "#2a2463", soft: "#ece9ff", ink: "#4b3cc4", dot: "#a99bff", subs: ["#6c5ce7", "#a99bff", "#4b3cc4", "#b197fc", "#7950f2", "#a0c4ff"] },
+    Matcha:  { c: "#2f7a55", side: "#1f4d3a", soft: "#e3efe2", ink: "#1f5c3e", dot: "#c6f36b", subs: ["#2f7a55", "#6fbf8e", "#3f9b6e", "#a3d9a5", "#c9b46a", "#1f5c3e"] },
+    Corail:  { c: "#f0643c", side: "#3d1f45", soft: "#ffe9df", ink: "#c94a26", dot: "#ff8a5b", subs: ["#f0643c", "#f0508c", "#ff9e7a", "#b65fcf", "#ffc078", "#e8590c"] },
+    Rose:    { c: "#e64980", side: "#5a1e3e", soft: "#ffe3ee", ink: "#c2255c", dot: "#ffa8c5", subs: ["#e64980", "#f783ac", "#ae3ec9", "#faa2c1", "#cc5de8", "#c2255c"] }
+  };
+  const OLD_SUB_COLORS = ["#b9a7e8", "#9fd8c0", "#f5b998", "#9cc7ec", "#f1a7c3", "#e8d58f"];
+  const theme = () => THEMES[state && state.accent] || THEMES.Bleu;
+  const subColor = i => theme().subs[i % theme().subs.length];
   const KEY = "memoria-v1";
 
   // ---------- Dates (en heure locale) ----------
@@ -806,7 +843,7 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
   try { state = JSON.parse(localStorage.getItem(KEY)); } catch (e) { state = null; }
   // on charge le tableau de Malo une fois (même si le navigateur avait gardé une ancienne version de test), en gardant ses réglages
   // site vierge : chaque étudiant commence avec ses propres matières
-  if (!state || !Array.isArray(state.subjects) || !Array.isArray(state.chapters)) state = { accent: (state && state.accent) || "Lavande", example: false, dataVersion: 7, subjects: [], chapters: [] };
+  if (!state || !Array.isArray(state.subjects) || !Array.isArray(state.chapters)) state = { accent: (state && state.accent) || "Bleu", themeV2: true, example: false, dataVersion: 7, subjects: [], chapters: [] };
   // ---------- Compte en ligne (Supabase) : les données suivent l'étudiant sur tous ses appareils ----------
   const SB_URL = "https://djlmtvtynxwffcrgwkzw.supabase.co";
   const SB_KEY = "sb_publishable_LtL35C9ta4X_FELWYKPTAw_2HYTZHnm"; // clé publique (faite pour être dans le site)
@@ -822,24 +859,41 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
 
   // ---------- Couleur du site ----------
   const $ = id => document.getElementById(id);
-  function applyAccent() {
-    const c = ACCENTS[state.accent] || ACCENTS.Lavande;
-    document.documentElement.style.setProperty("--accent", c);
-    $("accentPicker").querySelectorAll(".swatch").forEach(b => b.setAttribute("aria-pressed", b.dataset.name === state.accent));
+  // passage au nouveau design (une seule fois) : thème Bleu et matières recolorées dans la même famille
+  if (!state.themeV2) {
+    state.themeV2 = true;
+    if (!THEMES[state.accent]) state.accent = "Bleu";
+    state.subjects.forEach((sb, i) => { if (!sb.color || OLD_SUB_COLORS.includes(sb.color)) sb.color = subColor(i); });
+    save();
   }
-  Object.entries(ACCENTS).forEach(([name, c]) => {
+  function setTheme(name) {
+    const before = theme();
+    state.accent = name;
+    // les matières gardent leur place dans la palette : elles changent de famille avec le thème
+    state.subjects.forEach((sb, i) => { const k = before.subs.indexOf(sb.color); sb.color = theme().subs[k >= 0 ? k : i % 6]; });
+    save(); render();
+  }
+  function applyAccent() {
+    const t = theme(), st = document.documentElement.style;
+    st.setProperty("--accent", t.c); st.setProperty("--th-side", t.side); st.setProperty("--th-soft", t.soft); st.setProperty("--th-ink", t.ink); st.setProperty("--dot", t.dot);
+    const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = t.side;
+    $("accentPicker").querySelectorAll(".swatch").forEach(b => b.setAttribute("aria-pressed", b.dataset.name === (THEMES[state.accent] ? state.accent : "Bleu")));
+    const pick = $("subjectColorPick");
+    if (pick.dataset.theme !== state.accent) {
+      pick.dataset.theme = state.accent; pick.innerHTML = "";
+      t.subs.forEach(c => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "swatch"; b.style.background = c; b.dataset.color = c; b.setAttribute("aria-label", "Couleur de la matière");
+        b.onclick = () => { const sb = state.subjects.find(x => x.id === current.subjectId); if (!sb) return; sb.color = c; save(); render(); };
+        pick.appendChild(b);
+      });
+    }
+  }
+  Object.entries(THEMES).forEach(([name, t]) => {
     const b = document.createElement("button");
-    b.className = "swatch"; b.style.background = c; b.dataset.name = name; b.title = name; b.setAttribute("aria-label", "Couleur " + name);
-    b.onclick = () => { state.accent = name; save(); applyAccent(); };
+    b.className = "swatch"; b.style.background = `linear-gradient(135deg, ${t.side} 50%, ${t.c} 50%)`; b.dataset.name = name; b.title = name; b.setAttribute("aria-label", "Thème " + name);
+    b.onclick = () => setTheme(name);
     $("accentPicker").appendChild(b);
-  });
-
-  // couleur d'une matière : choisie automatiquement, modifiable sur la page de la matière
-  SUB_COLORS.forEach(c => {
-    const b = document.createElement("button");
-    b.type = "button"; b.className = "swatch"; b.style.background = c; b.dataset.color = c; b.setAttribute("aria-label", "Couleur de la matière");
-    b.onclick = () => { const s = state.subjects.find(x => x.id === current.subjectId); if (!s) return; s.color = c; save(); render(); };
-    $("subjectColorPick").appendChild(b);
   });
 
   // ---------- Navigation ----------
@@ -867,6 +921,7 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
   $("tab-pdfs").onclick = $("subjectsPdfs").onclick = () => show("pdfs");
   $("tab-import").onclick = $("welcomeImport").onclick = $("subjectsImport").onclick = () => show("import");
   $("welcomeGo").onclick = () => show("subjects");
+  $("heroGo").onclick = () => $("todayList").scrollIntoView({ behavior: "smooth", block: "start" });
   // page de présentation : affichée à la première visite, puis depuis le menu
   function showIntro(on) { $("intro").hidden = !on; $("app").hidden = on; window.scrollTo(0, 0); }
   function startApp() { state.seenIntro = true; save(); showIntro(false); if (gated()) { show("account"); $("accEmail").focus(); } else route(); }
@@ -925,7 +980,7 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
       $("setupSubMsg").textContent = "";
       const ue = $("setupUe").value.trim();
       let s = state.subjects.find(x => x.name.toLowerCase() === name.toLowerCase() && (x.ue || "") === ue);
-      if (!s) { s = { id: uid(), ue, name, color: SUB_COLORS[state.subjects.length % SUB_COLORS.length] }; state.subjects.push(s); }
+      if (!s) { s = { id: uid(), ue, name, color: subColor(state.subjects.length) }; state.subjects.push(s); }
       state.setupSubjectId = s.id;
     }
     if (setupStep === 4) {
@@ -1068,6 +1123,21 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
     due.sort((a, b) => (!!b[1].important - !!a[1].important) || a[1].date.localeCompare(b[1].date));
     next.sort((a, b) => a[1].date.localeCompare(b[1].date));
     $("todayCount").textContent = due.length;
+    const hasSubs = state.subjects.length > 0;
+    $("heroTitle").textContent = !hasSubs ? "Salut 👋 bienvenue !" : due.length ? "Salut 👋 prêt à réviser ?" : "Tout est à jour 🎉";
+    $("heroSub").textContent = !hasSubs ? "Ajoute tes matières pour que Mémoria planifie tes révisions."
+      : due.length ? `Tu as ${due.length} révision${due.length > 1 ? "s" : ""} aujourd'hui. On s'y met et c'est plié.`
+      : next.length ? `Rien à réviser aujourd'hui. Prochaine révision ${shortDay(next[0][1].date)}.` : "Rien à réviser aujourd'hui. Profites-en !";
+    $("heroGo").hidden = !due.length;
+    // compteurs : jours d'affilée avec au moins une révision cochée, révisions cochées, fiches remplies
+    const days = new Set(); let doneCount = 0;
+    state.chapters.forEach(ch => ch.reviews.forEach(r => { if (r.done && r.doneOn) { days.add(r.doneOn); doneCount++; } }));
+    let streak = 0, d = days.has(TODAY) ? TODAY : addDays(TODAY, -1);
+    while (days.has(d)) { streak++; d = addDays(d, -1); }
+    $("todayStats").hidden = !hasSubs;
+    $("stStreak").textContent = streak; $("stStreakL").textContent = streak > 1 ? "jours d'affilée" : "jour d'affilée";
+    $("stDone").textContent = doneCount;
+    $("stFiches").textContent = state.chapters.filter(c => (c.fiche || "").trim()).length;
     $("welcome").hidden = state.subjects.length > 0;
     $("maxSetup").hidden = !!state.maxPerDay;
     const al = $("loadAlert");
@@ -1685,7 +1755,7 @@ ${hlText ? `\nPassages surlignés par l'étudiant :\n"""\n${hlText}\n"""\n` : ""
     const ue = ueValue($("newUeSel"), $("newUe"));
     if ($("newUeSel").value === "__new" && !ue) { $("newUe").focus(); return; }
     if (state.subjects.some(s => s.name.toLowerCase() === name.toLowerCase() && (s.ue || "") === ue)) { $("newSubject").setCustomValidity(ue ? "Cette matière existe déjà dans cette UE" : "Cette matière existe déjà"); $("newSubject").reportValidity(); return; }
-    state.subjects.push({ id: uid(), ue, name, color: SUB_COLORS[state.subjects.length % SUB_COLORS.length] });
+    state.subjects.push({ id: uid(), ue, name, color: subColor(state.subjects.length) });
     $("newSubject").value = ""; $("newUe").value = ""; fillUeSelect($("newUeSel"), ue); save(); render();
   };
   $("groupUe").onclick = () => { state.groupBy = "ue"; save(); render(); };
@@ -1847,7 +1917,7 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
     let nCh = 0;
     impPlan.forEach(g => {
       let s = g.existing;
-      if (!s) { s = { id: uid(), ue: g.ue, name: g.name, color: SUB_COLORS[state.subjects.length % SUB_COLORS.length] }; state.subjects.push(s); }
+      if (!s) { s = { id: uid(), ue: g.ue, name: g.name, color: subColor(state.subjects.length) }; state.subjects.push(s); }
       g.chapters.filter(c => !c.dup).forEach(c => { state.chapters.push(newChapter(s.id, c.title, c.date, true)); nCh++; });
     });
     impPlan = null; state.setupDone = true; lastSmooth = null; save();
@@ -2192,7 +2262,7 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
   }
 
   // mise à jour automatique : si le site a changé depuis que ce navigateur l'a gardé en mémoire, on recharge la nouvelle version
-  const BUILD = "b-20261208-2215";
+  const BUILD = "b-20261208-2300";
   (async () => {
     try {
       const r = await fetch(location.pathname + "?maj=" + Date.now(), { cache: "no-store" });
