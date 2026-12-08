@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#b9a7e8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mémoria">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
@@ -251,6 +258,7 @@ textarea { resize: vertical; line-height: 1.6; }
       <div><b>☁️ Sur tous tes appareils</b><span>Ton compte enregistre tout : commence sur l'ordi, continue sur ton téléphone.</span></div>
       <div><b>📸 Import en une photo</b><span>Une photo de ton emploi du temps et tes matières sont rangées d'un coup.</span></div>
       <div><b>📄 Tes cours en PDF</b><span>Joins le PDF de chaque cours et ouvre-le directement dans Mémoria.</span></div>
+      <div><b>📲 Comme une appli</b><span>Installe Mémoria sur ton téléphone ou ton ordi, avec son icône.</span></div>
       <div><b>🎨 À ton goût</b><span>Couleurs pastel au choix, mode sombre, sur téléphone et ordi.</span></div>
     </div>
 
@@ -321,6 +329,7 @@ textarea { resize: vertical; line-height: 1.6; }
       <button class="item" id="tab-calendar">Calendrier</button>
       <button class="item" id="tab-settings">Réglages</button>
       <button class="item" id="tab-account">Mon compte</button>
+      <button class="item" id="tab-install">📲 Installer l'appli</button>
       <button class="item" id="tab-intro">Présentation</button>
     </nav>
   </header>
@@ -511,6 +520,30 @@ textarea { resize: vertical; line-height: 1.6; }
     <p class="small muted" id="accOff" hidden>La connexion aux comptes n'est pas disponible pour l'instant. Vérifie ta connexion internet, puis recharge la page.</p>
   </section>
 
+
+
+  <!-- INSTALLER L'APPLI -->
+  <section id="view-install" class="wrap" style="gap:16px;width:100%" hidden>
+    <div class="card">
+      <div class="row" style="gap:14px;align-items:center"><img src="icon-192.png" alt="" width="56" height="56" style="border-radius:14px"><div><h2>Mémoria sur ton écran</h2><span class="small muted">Comme une vraie appli : une icône, et Mémoria s'ouvre en plein écran.</span></div></div>
+      <div class="alert good" id="instDone" hidden><span><strong>C'est déjà installé ✓</strong> Tu utilises Mémoria comme une appli.</span></div>
+      <div id="instAuto" hidden>
+        <div class="row"><button class="btn primary big" id="instBtn" type="button">📲 Installer Mémoria</button></div>
+        <span class="small muted">Gratuit, ne prend presque pas de place. Tes révisions restent sur ton compte.</span>
+      </div>
+      <div id="instSteps"></div>
+      <span class="small" id="instMsg" role="status"></span>
+    </div>
+    <div class="card">
+      <h3 style="margin:0">Sur un autre appareil ?</h3>
+      <div class="small" style="display:grid;gap:10px">
+        <div><strong>📱 iPhone / iPad</strong> (Safari) : bouton Partager <span aria-hidden="true">⬆️</span> en bas › « Sur l'écran d'accueil » › Ajouter.</div>
+        <div><strong>🤖 Android</strong> (Chrome) : menu ⋮ en haut à droite › « Installer l'application » (ou « Ajouter à l'écran d'accueil »).</div>
+        <div><strong>💻 Ordi</strong> (Chrome ou Edge) : icône d'installation <span aria-hidden="true">⊕</span> à droite de la barre d'adresse, ou menu ⋮ › « Installer Mémoria ».</div>
+        <div><strong>🍏 Mac</strong> (Safari) : menu Fichier › « Ajouter au Dock ».</div>
+      </div>
+    </div>
+  </section>
 
   <!-- IMPORTER -->
   <section id="view-import" class="wrap" style="gap:16px;width:100%" hidden>
@@ -732,9 +765,9 @@ textarea { resize: vertical; line-height: 1.6; }
     if (gated() && view !== "account") view = "account";
     $("menuBtn").hidden = gated();
     current.view = view;
-    ["today", "subjects", "subject", "fiche", "settings", "calendar", "account", "import", "pdfs"].forEach(v => $("view-" + v).hidden = v !== view);
+    ["today", "subjects", "subject", "fiche", "settings", "calendar", "account", "import", "pdfs", "install"].forEach(v => $("view-" + v).hidden = v !== view);
     const section = view === "fiche" ? current.from : view === "subject" ? "subjects" : view;
-    const names = { today: "Aujourd'hui", subjects: "Matières", subject: "Matières", calendar: "Calendrier", settings: "Réglages", account: "Mon compte", import: "Importer", pdfs: "Mes PDF" };
+    const names = { today: "Aujourd'hui", subjects: "Matières", subject: "Matières", calendar: "Calendrier", settings: "Réglages", account: "Mon compte", import: "Importer", pdfs: "Mes PDF", install: "Installer" };
     ["today", "subjects", "calendar", "settings", "account", "import"].forEach(v => $("tab-" + v).setAttribute("aria-current", v === section ? "page" : "false"));
     $("pageName").textContent = names[section] || "";
     render();
@@ -745,6 +778,7 @@ textarea { resize: vertical; line-height: 1.6; }
   $("tab-settings").onclick = () => show("settings");
   $("tab-calendar").onclick = () => show("calendar");
   $("tab-account").onclick = () => show("account");
+  $("tab-install").onclick = () => show("install");
   $("tab-pdfs").onclick = $("subjectsPdfs").onclick = () => show("pdfs");
   $("tab-import").onclick = $("welcomeImport").onclick = $("subjectsImport").onclick = () => show("import");
   $("welcomeGo").onclick = () => show("subjects");
@@ -1526,6 +1560,7 @@ ${hlText ? `\nPassages surlignés par l'étudiant :\n"""\n${hlText}\n"""\n` : ""
     if (current.view === "settings") renderSettings();
     if (current.view === "calendar") renderCalendar();
     if (current.view === "account") renderAccount();
+    if (current.view === "install") renderInstall();
     $("jHint").textContent = "Quand tu ajoutes un chapitre, Mémoria planifie tes révisions à " + myJs().map(j => "J" + j).join(", ") + ". Tu peux changer tes J dans Réglages.";
   }
 
@@ -1787,6 +1822,40 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
     $("bulkOk").disabled = !bulkPlan.some(p => p.chId && p.state !== "ok");
   };
 
+
+  // ---------- Installer l'appli (écran d'accueil / bureau) ----------
+  let installEvt = null;
+  const isStandalone = () => window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const ua = navigator.userAgent;
+  const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isMacSafari = !isIOS && /Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium|Edg|Firefox/.test(ua);
+  const isAndroid = /Android/.test(ua), isFirefox = /Firefox|FxiOS/.test(ua);
+  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if (current.view === "install") renderInstall(); });
+  window.addEventListener("appinstalled", () => { installEvt = null; $("instMsg").textContent = "Mémoria est installée 🎉 Tu la trouves sur ton écran d'accueil ou ton bureau."; renderInstall(); });
+  function renderInstall() {
+    const done = isStandalone();
+    $("instDone").hidden = !done;
+    $("instAuto").hidden = done || !installEvt;
+    let steps = "";
+    if (!done && !installEvt) {
+      if (isIOS) steps = isFirefox || /CriOS|EdgiOS/.test(ua)
+        ? `<p class="small" style="margin:0">Sur iPhone, l'installation se fait depuis <strong>Safari</strong> : ouvre ce site dans Safari, puis bouton Partager ⬆️ › « Sur l'écran d'accueil ».</p>`
+        : `<ol class="small" style="margin:0;padding-left:20px;display:grid;gap:6px"><li>Touche le bouton <strong>Partager</strong> ⬆️ en bas de l'écran.</li><li>Fais défiler et choisis <strong>« Sur l'écran d'accueil »</strong>.</li><li>Touche <strong>Ajouter</strong>. L'icône Mémoria apparaît avec tes applis.</li></ol>`;
+      else if (isMacSafari) steps = `<ol class="small" style="margin:0;padding-left:20px;display:grid;gap:6px"><li>En haut de l'écran, ouvre le menu <strong>Fichier</strong>.</li><li>Choisis <strong>« Ajouter au Dock »</strong>, puis Ajouter.</li></ol>`;
+      else if (isFirefox) steps = `<p class="small" style="margin:0">Firefox ne sait pas installer les sites comme des applis. Ouvre Mémoria dans <strong>Chrome</strong> ou <strong>Edge</strong> et reviens ici.</p>`;
+      else if (isAndroid) steps = `<p class="small" style="margin:0">Touche le menu <strong>⋮</strong> en haut à droite, puis <strong>« Installer l'application »</strong> ou <strong>« Ajouter à l'écran d'accueil »</strong>.</p>`;
+      else steps = `<p class="small" style="margin:0">Clique sur l'icône d'installation <strong>⊕</strong> à droite de la barre d'adresse, ou menu <strong>⋮</strong> › <strong>« Installer Mémoria »</strong>. (Si tu ne la vois pas, recharge la page.)</p>`;
+    }
+    $("instSteps").innerHTML = steps;
+  }
+  $("instBtn").onclick = async () => {
+    if (!installEvt) return renderInstall();
+    installEvt.prompt();
+    try { const { outcome } = await installEvt.userChoice; if (outcome !== "accepted") $("instMsg").textContent = "Pas de souci, tu pourras l'installer plus tard depuis le menu."; } catch (e) {}
+    installEvt = null; renderInstall();
+  };
+  if ("serviceWorker" in navigator && location.protocol === "https:") window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+
   // ---------- Mon compte : connexion et synchronisation ----------
   const pdfKey = ch => (ch && ch.pdf && (ch.pdf.id || ch.pdf.path)) || "";
   const pdfStoreReady = () => !!(assetsApi || sbUser);
@@ -1999,7 +2068,7 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
   }
 
   // mise à jour automatique : si le site a changé depuis que ce navigateur l'a gardé en mémoire, on recharge la nouvelle version
-  const BUILD = "b-20261207-2240";
+  const BUILD = "b-20261208-2030";
   (async () => {
     try {
       const r = await fetch(location.pathname + "?maj=" + Date.now(), { cache: "no-store" });
