@@ -287,6 +287,13 @@ input[type="text"], input[type="email"], input[type="password"], textarea, selec
 .exam-style summary { cursor: pointer; font-weight: 600; font-size: 0.9rem; }
 .ann { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--bg); border-radius: 14px; padding: 10px 12px; }
 .ann b { display: block; font-weight: 600; } .ann span { font-size: 0.8rem; color: var(--muted); }
+.pdf-all { display: flex; flex-direction: column; gap: 6px; }
+.pdf-all .ue-title { margin-top: 12px; }
+.pdf-all .ue-title:first-child { margin-top: 0; }
+.pdf-row { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; background: var(--bg); border-radius: 12px; padding: 10px 12px; border-left: 4px solid var(--c, var(--accent)); }
+.pdf-row .ic { font-size: 1.2rem; }
+.pdf-row b { display: block; font-weight: 600; font-size: 0.92rem; overflow-wrap: anywhere; }
+.pdf-row .pm { display: block; font-size: 0.8rem; color: var(--muted); overflow-wrap: anywhere; }
 .mini-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
 .mini-cal .dow { text-align: center; font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
 .mc { position: relative; border: 0; border-radius: 10px; min-height: 44px; padding: 4px; background: var(--bg); color: var(--fg); font: 600 0.8rem var(--font-body); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-variant-numeric: tabular-nums; }
@@ -336,7 +343,7 @@ input[type="text"], input[type="email"], input[type="password"], textarea, selec
 @media (max-width: 600px) { .hero::before { width: 160px; height: 160px; right: -50px; top: -80px; } .hero::after { display: none; } }
 @media (max-width: 420px) { .hero { flex-direction: column-reverse; align-items: flex-start; gap: 8px; } .hero-n { display: flex; align-items: baseline; gap: 8px; } .hero-n small { margin: 0; } }
 .menu-btn { border-color: transparent; box-shadow: var(--shadow); }
-.menu-subs { border-top: 1px solid var(--line); margin-top: 4px; padding: 8px 4px 2px; display: flex; flex-direction: column; gap: 2px; max-height: 40vh; overflow-y: auto; }
+.menu-subs { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin: 4px 0; padding: 8px 4px 2px; display: flex; flex-direction: column; gap: 2px; max-height: 40vh; overflow-y: auto; }
 .menu-subs .side-h { color: var(--muted); padding: 2px 10px 4px; }
 .sub-link { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: transparent; color: inherit; font: 500 0.93rem var(--font-body); padding: 9px 10px; border-radius: 10px; cursor: pointer; text-align: left; min-width: 0; }
 .sub-link i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex: none; box-shadow: 0 0 0 2px color-mix(in srgb, var(--c) 30%, transparent); }
@@ -355,7 +362,7 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
   body.has-side #menuBtn, body.has-side #mainMenu { display: none !important; }
   body.has-side .brand h1 { display: none; }
   body.has-side #pageName { font-family: var(--font-display); font-weight: 700; font-size: 1.6rem; color: var(--fg); letter-spacing: -0.02em; }
-  .side { position: fixed; z-index: 15; top: 16px; bottom: 16px; left: 16px; width: 250px; flex-direction: column; gap: 18px; padding: 26px 0 18px 14px; background: var(--side); color: var(--side-fg); border-radius: 28px; box-shadow: 0 10px 30px color-mix(in srgb, var(--side) 35%, transparent); overflow: hidden; }
+  .side { position: fixed; z-index: 15; top: 16px; bottom: 16px; left: 16px; width: 250px; flex-direction: column; gap: 12px; padding: 24px 0 14px 14px; background: var(--side); color: var(--side-fg); border-radius: 28px; box-shadow: 0 10px 30px color-mix(in srgb, var(--side) 35%, transparent); overflow: hidden; }
   .side-brand { font-family: var(--font-display); font-weight: 700; font-size: 1.55rem; letter-spacing: -0.02em; padding: 0 22px 4px 12px; }
   .side-brand span { color: var(--dot); }
   .side-nav { display: flex; flex-direction: column; gap: 2px; }
@@ -366,10 +373,15 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
   .side-item[aria-current="page"]::before, .side-item[aria-current="page"]::after { content: ""; position: absolute; right: 0; width: 18px; height: 18px; background: transparent; pointer-events: none; }
   .side-item[aria-current="page"]::before { top: -18px; border-bottom-right-radius: 14px; box-shadow: 6px 6px 0 6px var(--bg); }
   .side-item[aria-current="page"]::after { bottom: -18px; border-top-right-radius: 14px; box-shadow: 6px -6px 0 6px var(--bg); }
-  .side-subs-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; padding-right: 14px; border-top: 1px solid color-mix(in srgb, var(--side-fg) 16%, transparent); padding-top: 14px; }
-  .side-subs-wrap .side-h { color: color-mix(in srgb, var(--side-fg) 75%, transparent); font-weight: 700; padding: 0 12px; }
+  .side-subs-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; padding-right: 14px; border-top: 0 solid color-mix(in srgb, var(--side-fg) 16%, transparent); padding-top: 14px; }
+  .side-subs-wrap .side-h { color: var(--side-fg); font-weight: 700; font-size: 0.8rem; padding: 0 12px; }
   .side-subs { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 1px; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--side-fg) 30%, transparent) transparent; }
-  .side .sub-link { color: var(--side-fg); font-weight: 600; }
+  .side .sub-link { color: var(--side-fg); font-weight: 600; font-size: 1.02rem; padding: 10px 12px; }
+  .side .sub-link i { width: 13px; height: 13px; }
+  .side-low { border-top: 1px solid color-mix(in srgb, var(--side-fg) 16%, transparent); padding-top: 10px; gap: 0; }
+  .side-item.low { font-size: 0.85rem; font-weight: 500; padding: 7px 14px; opacity: .85; }
+  .side-item.low svg { width: 17px; height: 17px; }
+  .side-item.low[aria-current="page"] { opacity: 1; font-weight: 600; }
   .side .sub-link:hover { background: color-mix(in srgb, var(--side-fg) 10%, transparent); }
   .side .sub-link[aria-current="page"] { background: color-mix(in srgb, var(--side-fg) 20%, transparent); color: var(--side-fg); }
   .side .sub-link i { width: 12px; height: 12px; box-shadow: 0 0 0 2.5px #fff, 0 1px 4px rgba(0,0,0,.25); }
@@ -486,15 +498,15 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
     </span>
     <nav class="menu" id="mainMenu" hidden>
       <button class="item" id="tab-today">Aujourd'hui</button>
-      <button class="item" id="tab-subjects">Matières</button>
+      <div class="menu-subs" id="menuSubsWrap" hidden><div class="side-h">Mes matières</div><div id="menuSubs"></div></div>
+      <button class="item" id="tab-subjects">Gérer mes matières</button>
       <button class="item" id="tab-import">Importer mes cours</button>
-      <button class="item" id="tab-pdfs">Ajouter mes PDF</button>
+      <button class="item" id="tab-pdfs">Mes PDF</button>
       <button class="item" id="tab-calendar" hidden>Calendrier</button>
       <button class="item" id="tab-settings">Réglages</button>
       <button class="item" id="tab-account">Mon compte</button>
       <button class="item" id="tab-install">📲 Installer l'appli</button>
       <button class="item" id="tab-intro">Présentation</button>
-      <div class="menu-subs" id="menuSubsWrap" hidden><div class="side-h">Mes matières</div><div id="menuSubs"></div></div>
     </nav>
   </header>
   <div class="alert" id="syncWarn" hidden></div>
@@ -784,11 +796,15 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
   <!-- PLUSIEURS PDF -->
   <section id="view-pdfs" class="wrap" style="gap:16px;width:100%" hidden>
     <div class="card">
-      <h2>Ajouter mes PDF d'un coup</h2>
+      <h2>Ajouter des PDF d'un coup</h2>
       <p class="small muted" style="margin:0">Sélectionne tous les PDF de tes cours en même temps. Mémoria range chacun dans le bon cours en comparant les noms, tu vérifies, et c'est envoyé sur ton compte.</p>
       <div class="row"><button class="btn primary" id="bulkPick" type="button">📎 Choisir mes PDF</button><input type="file" id="bulkInput" accept="application/pdf,.pdf" multiple hidden></div>
       <span class="small muted">Astuce : dans la fenêtre, Cmd+A (Mac) ou Ctrl+A (PC) sélectionne tout le dossier. 20 Mo maximum par PDF.</span>
       <span class="small" id="bulkMsg" role="status"></span>
+    </div>
+    <div class="card" id="pdfAll">
+      <div class="row" style="justify-content:space-between"><h2>Tous mes PDF</h2><span class="small muted" id="pdfAllCount"></span></div>
+      <div id="pdfAllList" class="pdf-all"></div>
     </div>
     <div class="card" id="bulkPreview" hidden>
       <h2>Vérifie le rangement</h2>
@@ -969,17 +985,19 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
   <div class="side-brand">Mémoria<span>.</span></div>
   <nav class="side-nav">
       <button class="side-item" type="button" data-go="today"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Aujourd'hui</span></button>
-      <button class="side-item" type="button" data-go="subjects"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg><span>Matières</span></button>
-      <button class="side-item" type="button" data-go="import"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg><span>Importer mes cours</span></button>
-      <button class="side-item" type="button" data-go="pdfs"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg><span>Mes PDF</span></button>
-      <button class="side-item" type="button" data-go="settings"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Réglages</span></button>
-      <button class="side-item" type="button" data-go="account"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Mon compte</span></button>
   </nav>
   <div class="side-subs-wrap">
     <div class="side-h">Mes matières</div>
     <div class="side-subs" id="sideSubs"></div>
     <button class="side-add" id="sideAdd" type="button">+ Ajouter une matière</button>
   </div>
+  <nav class="side-nav side-low">
+      <button class="side-item low" type="button" data-go="subjects"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg><span>Gérer mes matières</span></button>
+      <button class="side-item low" type="button" data-go="import"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg><span>Importer mes cours</span></button>
+      <button class="side-item low" type="button" data-go="pdfs"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg><span>Mes PDF</span></button>
+      <button class="side-item low" type="button" data-go="settings"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Réglages</span></button>
+      <button class="side-item low" type="button" data-go="account"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Mon compte</span></button>
+  </nav>
 </aside>
 
 <div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-labelledby="viewerTitle">
@@ -1879,6 +1897,28 @@ ${hlText ? `\nPassages surlignés par l'étudiant :\n"""\n${hlText}\n"""\n` : ""
     }));
     return { todo, done, missed };
   }
+  // tous les PDF envoyés, rangés par UE
+  function renderPdfAll() {
+    const rows = state.chapters.filter(ch => pdfKey(ch)).map(ch => ({ ch, sb: subOf(ch) }));
+    $("pdfAllCount").textContent = rows.length ? `${rows.length} PDF` : "";
+    const box = $("pdfAllList"); box.innerHTML = "";
+    if (!rows.length) { box.innerHTML = `<div class="small muted">Aucun PDF pour l'instant. Ajoute-les d'un coup juste au-dessus, ou un par un depuis la page d'un cours.</div>`; return; }
+    const ues = [...new Set(rows.map(r => r.sb.ue || ""))].sort((a, b) => (a === "") - (b === "") || a.localeCompare(b, "fr", { numeric: true }));
+    ues.forEach(u => {
+      const list = rows.filter(r => (r.sb.ue || "") === u).sort((a, b) => a.sb.name.localeCompare(b.sb.name, "fr") || a.ch.start.localeCompare(b.ch.start));
+      const h = document.createElement("h3"); h.className = "ue-title"; h.textContent = `${u || "Sans UE"} · ${list.length} PDF`; box.appendChild(h);
+      list.forEach(({ ch, sb }) => {
+        const el = document.createElement("div"); el.className = "pdf-row"; el.style.setProperty("--c", sb.color || "var(--accent)");
+        el.innerHTML = `<span class="ic" aria-hidden="true">📄</span><div style="min-width:0"><b></b><span class="pm"></span></div><span class="row" style="flex-wrap:nowrap"><button class="btn primary small" type="button">Ouvrir</button><button class="btn ghost small" type="button">Le cours</button></span>`;
+        el.querySelector("b").textContent = ch.title;
+        el.querySelector(".pm").textContent = sb.name + " · " + ((ch.pdf && ch.pdf.name) || "PDF");
+        const [o, c] = el.querySelectorAll("button");
+        o.onclick = () => openViewer(ch); c.onclick = () => openFiche(ch.id, "today");
+        box.appendChild(el);
+      });
+    });
+  }
+
   // ---------- Réviser avec l'IA (gratuit) : podcast, QCM, annales ----------
   async function copyText(t, okId) {
     try { await navigator.clipboard.writeText(t); }
@@ -2375,6 +2415,7 @@ Réponds uniquement avec le texte du podcast.${ficheBit(ch)}`;
     if (current.view === "calendar") renderCalendar();
     if (current.view === "account") renderAccount();
     if (current.view === "install") renderInstall();
+    if (current.view === "pdfs") renderPdfAll();
     $("jHint").textContent = "Quand tu ajoutes un chapitre, Mémoria planifie tes révisions à " + myJs().map(j => "J" + j).join(", ") + ". Tu peux changer tes J dans Réglages.";
   }
 
@@ -2678,7 +2719,8 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
     installEvt = null; renderInstall();
   };
   updateInstallTop();
-  if ("serviceWorker" in navigator && location.protocol === "https:") window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  let swReg = null;
+  if ("serviceWorker" in navigator && location.protocol === "https:") window.addEventListener("load", () => navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(r => { swReg = r; }).catch(() => {}));
 
   // ---------- Mon compte : connexion et synchronisation ----------
   const pdfKey = ch => (ch && ch.pdf && (ch.pdf.id || ch.pdf.path)) || "";
@@ -2892,8 +2934,12 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
   }
 
   // mise à jour automatique : si le site a changé depuis que ce navigateur l'a gardé en mémoire, on recharge la nouvelle version
-  const BUILD = "b-20261209-0130";
-  (async () => {
+  const BUILD = "b-20261209-0200";
+  // nouvelle version en ligne ? On recharge tout seul : à l'ouverture, quand on revient sur l'appli, et toutes les 15 min
+  let lastCheck = 0;
+  async function checkUpdate() {
+    if (Date.now() - lastCheck < 30000) return; lastCheck = Date.now();
+    try { if (swReg) swReg.update().catch(() => {}); } catch (e) {}
     try {
       const r = await fetch(location.pathname + "?maj=" + Date.now(), { cache: "no-store" });
       const t = r.ok ? await r.text() : "";
@@ -2904,7 +2950,12 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
         location.replace(location.pathname + "?v=" + encodeURIComponent(m[1]));
       }
     } catch (e) {}
-  })();
+  }
+  checkUpdate();
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkUpdate(); });
+  window.addEventListener("focus", checkUpdate);
+  window.addEventListener("pageshow", e => { if (e.persisted) checkUpdate(); });
+  setInterval(checkUpdate, 15 * 60000);
   startAuth();
   if (!sb) { $("loading").hidden = true; if (!state.seenIntro) showIntro(true); else route(); }
   else { $("app").hidden = true; startAuthListeners(); }
