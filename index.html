@@ -237,6 +237,24 @@ textarea { resize: vertical; line-height: 1.6; }
 .sub-card:hover { border-color: transparent; border-top-color: var(--sub, var(--accent)); transform: translateY(-2px); }
 button.btn, a.btn { border-radius: 12px; }
 input[type="text"], input[type="email"], input[type="password"], textarea, select { border-radius: 12px; }
+.mini-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.mini-cal .dow { text-align: center; font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.mc { position: relative; border: 0; border-radius: 10px; min-height: 44px; padding: 4px; background: var(--bg); color: var(--fg); font: 600 0.8rem var(--font-body); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-variant-numeric: tabular-nums; }
+.mc.out { visibility: hidden; }
+.mc b { font: 700 0.95rem var(--font-display); line-height: 1; }
+.mc small { font-size: 0.68rem; color: var(--muted); font-weight: 600; }
+.mc.l1 { background: color-mix(in srgb, var(--accent) 22%, var(--surface)); }
+.mc.l2 { background: color-mix(in srgb, var(--accent) 50%, var(--surface)); }
+.mc.l3 { background: var(--accent); color: var(--on-accent); }
+.mc.l3 small { color: inherit; opacity: .85; }
+.mc.today { box-shadow: inset 0 0 0 2px var(--accent-ink); }
+.mc .miss { position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--late); }
+.mc:hover { filter: brightness(0.97); }
+.mc.pl { outline: 1.5px dashed color-mix(in srgb, var(--muted) 60%, transparent); outline-offset: -3px; }
+@media (max-width: 600px) { .mc .w { display: none; } .mc { min-height: 40px; } }
+.legend .lg i.mc-l1 { background: var(--accent); box-shadow: none; }
+.legend .lg i.mc-miss { background: var(--late); border-radius: 50%; box-shadow: none; }
+.legend .lg i.mc-plan { background: transparent; box-shadow: none; border: 1.5px dashed var(--muted); }
 .pals { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 .pal { display: flex; flex-direction: column; gap: 8px; border: 2px solid transparent; background: var(--bg); border-radius: 14px; padding: 8px; cursor: pointer; text-align: left; font: 600 0.85rem var(--font-body); color: var(--fg); }
 .pal:hover { border-color: var(--line); }
@@ -446,6 +464,14 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
       <div class="card stat"><div class="ic" aria-hidden="true">🔥</div><div class="n" id="stStreak">0</div><div class="l" id="stStreakL">jour d'affilée</div></div>
       <div class="card stat"><div class="ic" aria-hidden="true">✅</div><div class="n" id="stDone">0</div><div class="l">révisions faites</div></div>
       <div class="card stat"><div class="ic" aria-hidden="true">📝</div><div class="n" id="stFiches">0</div><div class="l">fiches écrites</div></div>
+    </div>
+    <div class="card" id="homeCal">
+      <div class="row" style="justify-content:space-between;align-items:baseline">
+        <h3 id="homeCalTitle">Ce mois-ci</h3>
+        <span class="small muted" id="homeCalSum"></span>
+      </div>
+      <div class="mini-cal" id="homeCalGrid"></div>
+      <div class="legend"><span class="lg"><i class="mc-l1"></i>J faits</span><span class="lg"><i class="mc-miss"></i>J ratés</span><span class="lg"><i class="mc-plan"></i>J prévus</span></div>
     </div>
     <div class="card" id="maxSetup" hidden>
       <h3>Combien de révisions maximum par jour ?</h3>
@@ -1167,6 +1193,7 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
     $("todayStats").hidden = !hasSubs;
     $("stStreak").textContent = streak; $("stStreakL").textContent = streak > 1 ? "jours d'affilée" : "jour d'affilée";
     $("stDone").textContent = doneCount;
+    renderHomeCal();
     $("stFiches").textContent = state.chapters.filter(c => (c.fiche || "").trim()).length;
     $("welcome").hidden = state.subjects.length > 0;
     $("maxSetup").hidden = !!state.maxPerDay;
@@ -1687,6 +1714,34 @@ ${hlText ? `\nPassages surlignés par l'étudiant :\n"""\n${hlText}\n"""\n` : ""
       if (r.done) done.push([ch, r]); else if (d < TODAY) missed.push([ch, r]);
     }));
     return { todo, done, missed };
+  }
+  // mini calendrier de l'accueil : les J faits chaque jour du mois (plus foncé = plus de J), les ratés, les prévus
+  function renderHomeCal() {
+    const box = $("homeCal"); box.hidden = !state.subjects.length; if (box.hidden) return;
+    const month = TODAY.slice(0, 7), [y, m] = month.split("-").map(Number);
+    $("homeCalTitle").textContent = new Date(y, m - 1, 1).toLocaleDateString("fr-FR", { month: "long", year: "numeric" }).replace(/^./, c => c.toUpperCase());
+    const doneBy = {}, missBy = {};
+    state.chapters.forEach(ch => ch.reviews.forEach(r => {
+      if (r.done && r.doneOn && r.doneOn.startsWith(month)) doneBy[r.doneOn] = (doneBy[r.doneOn] || 0) + 1;
+      else if (!r.done && r.date < TODAY && r.date.startsWith(month)) missBy[r.date] = (missBy[r.date] || 0) + 1;
+    }));
+    const g = $("homeCalGrid"); g.innerHTML = ["L", "M", "M", "J", "V", "S", "D"].map(d => `<div class="dow">${d}</div>`).join("");
+    const first = new Date(y, m - 1, 1), pad = (first.getDay() + 6) % 7, nDays = new Date(y, m, 0).getDate();
+    for (let i = 0; i < pad; i++) g.insertAdjacentHTML("beforeend", `<span class="mc out"></span>`);
+    let doneTot = 0, active = 0, missTot = 0;
+    for (let k = 1; k <= nDays; k++) {
+      const d = month + "-" + String(k).padStart(2, "0");
+      const n = doneBy[d] || 0, miss = missBy[d] || 0, plan = d >= TODAY ? itemsOn(d).length : 0;
+      doneTot += n; missTot += miss; if (n) active++;
+      const b = document.createElement("button"); b.type = "button";
+      b.className = "mc" + (!n && plan ? " pl" : "") + (n >= 5 ? " l3" : n >= 3 ? " l2" : n ? " l1" : "") + (d === TODAY ? " today" : "");
+      b.title = pretty(d) + (n ? ` · ${n} J fait${n > 1 ? "s" : ""}` : "") + (miss ? ` · ${miss} raté${miss > 1 ? "s" : ""}` : "") + (plan ? ` · ${plan} prévu${plan > 1 ? "s" : ""}` : "");
+      b.setAttribute("aria-label", b.title);
+      b.innerHTML = `<span>${k}</span>${n ? `<small>${n} ✓</small>` : plan ? `<small>${plan}<span class="w"> prévu${plan > 1 ? "s" : ""}</span></small>` : ""}${miss ? `<span class="miss"></span>` : ""}`;
+      b.onclick = () => { calMonth = month; calSel = d; show("calendar"); };
+      g.appendChild(b);
+    }
+    $("homeCalSum").textContent = `${doneTot} J fait${doneTot > 1 ? "s" : ""} · ${active} jour${active > 1 ? "s" : ""} de révision` + (missTot ? ` · ${missTot} raté${missTot > 1 ? "s" : ""}` : "");
   }
   function renderCalendar() {
     const [y, m] = calMonth.split("-").map(Number);
@@ -2293,7 +2348,7 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
   }
 
   // mise à jour automatique : si le site a changé depuis que ce navigateur l'a gardé en mémoire, on recharge la nouvelle version
-  const BUILD = "b-20261209-0005";
+  const BUILD = "b-20261209-0015";
   (async () => {
     try {
       const r = await fetch(location.pathname + "?maj=" + Date.now(), { cache: "no-store" });
