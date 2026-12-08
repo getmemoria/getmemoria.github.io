@@ -91,6 +91,12 @@ nav.menu .menu-colors { display: flex; align-items: center; justify-content: spa
 .task { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--sub, var(--accent)); border-radius: 12px; padding: 12px 14px; }
 .task .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 0.82rem; color: var(--muted); }
 .task.important { border-left-color: var(--late); }
+.rate { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.rate .rb { border: 1.5px solid var(--line, #dde); background: #fff; border-radius: 999px; padding: 5px 11px; font: inherit; font-size: .85rem; cursor: pointer; color: inherit; }
+.rate .rb[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent, #fff); }
+.rate .rmsg { flex-basis: 100%; }
+.catch .days { display: flex; flex-wrap: wrap; gap: 6px; }
+.catch .days .btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent, #fff); border-color: var(--accent); }
 .task .actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
 .task .shift { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding-top: 8px; border-top: 1px dashed var(--line); }
 .task .shift input[type="date"] { font: 400 0.9rem var(--font-body); color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; }
@@ -581,6 +587,7 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
         <button class="btn primary" type="submit">Valider</button>
       </form>
     </div>
+    <div class="alert catch" id="catchCard" hidden></div>
     <div class="alert" id="loadAlert" hidden></div>
     <div class="card" id="welcome" hidden>
       <h2>Bienvenue sur Mémoria 👋</h2>
@@ -852,7 +859,7 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
       <div class="row" id="ficheJs"></div>
       <div class="ai-quick" aria-label="Réviser avec l'IA"><button type="button" data-go-tab="podcast">🎧 <span>Podcast</span></button><button type="button" data-go-tab="cards">🃏 <span>Flashcards</span></button><button type="button" data-go-tab="qcm">✅ <span>QCM</span></button><button type="button" data-go-tab="annales">📝 <span>Annales</span></button></div>
       <div class="banner" id="ficheDue" hidden><span id="ficheDueText"></span><button class="btn primary small" id="ficheDone" type="button">✓ Fait</button></div>
-      <div class="alert good" id="ficheBravo" hidden><span id="ficheBravoText"></span><div class="row"><button class="btn small" id="ficheUndo" type="button">↩ Annuler, je ne l'ai pas faite</button></div></div>
+      <div class="alert good" id="ficheBravo" hidden><span id="ficheBravoText"></span><div class="rate" id="ficheRate"></div><div class="row"><button class="btn small" id="ficheUndo" type="button">↩ Annuler, je ne l'ai pas faite</button></div></div>
       <div class="linkbox">
         <div class="row" id="pdfView" hidden>
           <button class="btn primary" id="pdfOpen" type="button">📄 Ouvrir mon cours</button>
@@ -1319,6 +1326,92 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
   }
   function shiftReview(ch, r, newDate) { moveReview(ch, r, newDate); lastSmooth = null; save(); render(); }
 
+  // ---------- Facile / Moyen / Dur : le J suivant s'adapte ----------
+  const RATES = { easy: "😌 Facile", ok: "🙂 Moyen", hard: "😰 Dur" };
+  function unrate(ch, r) {
+    if (r.adj) { const n = ch.reviews.find(x => x.j === r.adj.j && !x.done); if (n) n.date = r.adj.from; delete r.adj; }
+    delete r.rate;
+  }
+  function rateReview(ch, r, v) {
+    unrate(ch, r); r.rate = v;
+    const i = ch.reviews.indexOf(r), rest = ch.reviews.slice(i + 1).filter(x => !x.done);
+    const nx = rest[0], fol = rest[1];
+    if (nx && v !== "ok") {
+      const base = r.doneOn || TODAY, gap = daysBetween(base, nx.date);
+      let nd = nx.date;
+      if (v === "hard" && gap > 1) { nd = addDays(nx.date, -Math.max(1, Math.round(gap * 0.35))); if (nd <= TODAY) nd = addDays(TODAY, 1); }
+      if (v === "easy" && gap >= 2) { nd = addDays(nx.date, Math.max(1, Math.round(gap * 0.25))); if (fol && nd >= fol.date) nd = addDays(fol.date, -1); }
+      if (nd !== nx.date) { r.adj = { j: nx.j, from: nx.date }; nx.date = nd; }
+    }
+    lastSmooth = null; save();
+  }
+  function rateMsg(ch, r) {
+    if (!r.rate) return "Comment s'est passée cette révision ? Mémoria adapte la suivante.";
+    const n = r.adj && ch.reviews.find(x => x.j === r.adj.j && !x.done);
+    if (!n) return r.rate === "ok" ? "Parfait, on garde le rythme prévu." : "Noté ✓";
+    return (r.rate === "hard" ? "On la revoit plus tôt : " : "On espace un peu : ") + `J${n.j} le ${pretty(n.date)} (au lieu du ${pretty(r.adj.from)}).`;
+  }
+  function rateEl(ch, r, after) {
+    const box = document.createElement("div"); box.className = "rate";
+    box.innerHTML = `<span class="small muted">C'était :</span>` + Object.entries(RATES).map(([k, t]) => `<button class="rb" type="button" data-v="${k}" aria-pressed="${r.rate === k}">${t}</button>`).join("") + `<span class="small muted rmsg">${esc(rateMsg(ch, r))}</span>`;
+    box.querySelectorAll(".rb").forEach(b => b.onclick = () => { if (r.rate === b.dataset.v) unrate(ch, r), save(); else rateReview(ch, r, b.dataset.v); after(); });
+    return box;
+  }
+
+  // ---------- Rattrapage : étaler le retard sur quelques jours ----------
+  let lastCatch = null, catchDays = 0;
+  function lateItems() {
+    const out = [];
+    state.chapters.forEach(ch => { const r = nextReview(ch); if (r && r.date < TODAY) out.push([ch, r]); });
+    return out;
+  }
+  function examDateOf(ch) {
+    const ds = (state.exams || []).filter(ex => ex.date >= TODAY && examChapters(ex).includes(ch)).map(ex => ex.date).sort();
+    return ds[0] || "9999-12-31";
+  }
+  function catchPlan(days) {
+    const late = lateItems().sort((a, b) => (!!b[1].important - !!a[1].important) || examDateOf(a[0]).localeCompare(examDateOf(b[0])) || a[1].j - b[1].j || a[1].date.localeCompare(b[1].date));
+    const planned = [];
+    for (let i = 0; i < days; i++) { const d = addDays(TODAY, i); let n = 0; state.chapters.forEach(ch => ch.reviews.forEach(r => { if (!r.done && r.date === d) n++; })); planned.push(n); }
+    const target = Math.ceil((late.length + planned.reduce((a, b) => a + b, 0)) / days);
+    const plan = []; let k = 0;
+    for (let i = 0; i < days && k < late.length; i++) {
+      let cap = Math.max(target - planned[i], i === days - 1 ? late.length : 1);
+      while (cap-- > 0 && k < late.length) plan.push([late[k][0], late[k++][1], addDays(TODAY, i)]);
+    }
+    while (k < late.length) plan.push([late[k][0], late[k++][1], addDays(TODAY, days - 1)]);
+    return plan;
+  }
+  function applyCatch(days) {
+    const backup = JSON.stringify(state.chapters), plan = catchPlan(days);
+    plan.forEach(([ch, r, d]) => moveReview(ch, r, d));
+    lastCatch = { backup, n: plan.length, days, today: plan.filter(x => x[2] === TODAY).length };
+    lastSmooth = null; catchDays = 0; save(); render();
+  }
+  function renderCatch() {
+    const c = $("catchCard"), late = lateItems();
+    if (lastCatch) {
+      c.className = "alert good catch"; c.hidden = false;
+      c.innerHTML = `<span><strong>🛟 Te voilà à jour !</strong> ${lastCatch.n} révisions en retard réparties sur ${lastCatch.days} jours : ${lastCatch.today} aujourd'hui, le reste les jours suivants. Les J d'après ont été décalés pour garder le bon espacement.</span><div class="row"><button class="btn small" id="catchUndo" type="button">Annuler</button><button class="btn small ghost" id="catchOk" type="button">OK</button></div>`;
+      $("catchUndo").onclick = () => { state.chapters = JSON.parse(lastCatch.backup); lastCatch = null; save(); render(); };
+      $("catchOk").onclick = () => { lastCatch = null; render(); };
+      return;
+    }
+    if (late.length < 3) { c.hidden = true; return; }
+    c.className = "alert catch"; c.hidden = false;
+    const def = Math.min(7, Math.max(2, Math.ceil(late.length / Math.max(2, (state.maxPerDay || 6) - 1))));
+    const sel = catchDays || def;
+    const plan = catchPlan(sel), perDay = {};
+    plan.forEach(x => perDay[x[2]] = (perDay[x[2]] || 0) + 1);
+    const prev = Object.entries(perDay).map(([d, n]) => `${d === TODAY ? "aujourd'hui" : shortDay(d)} : ${n}`).join(" · ");
+    c.innerHTML = `<span><strong>Tu as ${late.length} révisions en retard.</strong> Pas de panique : Mémoria peut les étaler sur quelques jours, en commençant par les plus urgentes (Important, partiels les plus proches, petits J).</span>
+      <div class="days"><span class="small muted" style="align-self:center">Étaler sur :</span>${[2, 3, 5, 7].map(n => `<button class="btn small" type="button" data-n="${n}" aria-pressed="${n === sel}">${n} jours</button>`).join("")}</div>
+      <span class="small">Aperçu des retards replacés : ${prev}</span>
+      <div class="row"><button class="btn small primary" id="catchGo" type="button">🛟 Me remettre à jour</button></div>`;
+    c.querySelectorAll("button[data-n]").forEach(b => b.onclick = () => { catchDays = +b.dataset.n; renderCatch(); });
+    $("catchGo").onclick = () => applyCatch(sel);
+  }
+
   // ---------- Charge par jour et lissage ----------
   let lastSmooth = null; // { moved, backup } pour pouvoir annuler
   // les révisions d'un jour : aujourd'hui = tout ce qui est en retard ou prévu aujourd'hui
@@ -1396,8 +1489,9 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
       const actions = document.createElement("div"); actions.className = "actions";
       const bUndo = document.createElement("button");
       bUndo.className = "btn small ghost"; bUndo.textContent = "↩ Décocher";
-      bUndo.onclick = () => { undoDone(r); render(); };
+      bUndo.onclick = () => { undoDone(r, ch); render(); };
       actions.append(bUndo); el.appendChild(actions);
+      if (r.doneOn === TODAY) el.appendChild(rateEl(ch, r, render));
     } else if (withDone) {
       const actions = document.createElement("div"); actions.className = "actions";
       const bImp = document.createElement("button");
@@ -1455,6 +1549,7 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
     $("stFiches").textContent = state.chapters.filter(c => (c.fiche || "").trim()).length;
     $("welcome").hidden = state.subjects.length > 0;
     $("maxSetup").hidden = !!state.maxPerDay;
+    renderCatch();
     const al = $("loadAlert");
     const over = overloadedDays(14);
     if (lastSmooth) {
@@ -1586,13 +1681,15 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
     $("viewerDone").hidden = !r;
   }
   let lastDone = null;
-  function undoDone(r) { r.done = false; delete r.doneOn; save(); }
+  function undoDone(r, ch) { ch = ch || state.chapters.find(c => c.reviews.includes(r)); if (ch) unrate(ch, r); r.done = false; delete r.doneOn; save(); }
   function markDueDone(ch) {
     const r = dueReview(ch); if (!r) return;
     r.done = true; r.doneOn = TODAY; r.important = false; save(); lastDone = { ch, r };
     const next = ch.reviews.filter(x => !x.done).sort((a, b) => a.date < b.date ? -1 : 1)[0];
     $("ficheBravoText").textContent = `Bravo, J${r.j} faite ✓` + (next ? (next.date <= TODAY ? ` Il te reste J${next.j}.` : ` Prochaine révision : J${next.j}, ${pretty(next.date)}.`) : " Tu as fini toutes les révisions de ce chapitre 🎉");
-    $("ficheBravo").hidden = false; clearTimeout($("ficheBravo")._t); $("ficheBravo")._t = setTimeout(() => $("ficheBravo").hidden = true, 6000);
+    const fr = $("ficheRate"), paint = () => { fr.replaceChildren(rateEl(ch, r, () => { paint(); render(); clearTimeout($("ficheBravo")._t); })); };
+    paint();
+    $("ficheBravo").hidden = false; clearTimeout($("ficheBravo")._t); $("ficheBravo")._t = setTimeout(() => $("ficheBravo").hidden = true, 12000);
     render(); renderDue(ch);
   }
   $("ficheDone").onclick = () => markDueDone(curCh());
@@ -3037,7 +3134,7 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
   }
 
   // mise à jour automatique : si le site a changé depuis que ce navigateur l'a gardé en mémoire, on recharge la nouvelle version
-  const BUILD = "b-20261209-1030";
+  const BUILD = "b-20261209-1100";
   // nouvelle version en ligne ? On recharge tout seul : à l'ouverture, quand on revient sur l'appli, et toutes les 15 min
   let lastCheck = 0;
   async function checkUpdate() {
