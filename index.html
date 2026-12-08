@@ -107,7 +107,7 @@ button.btn.warn[aria-pressed="true"] { background: var(--late-soft); color: var(
 .cal-dow { text-align: center; font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; padding-bottom: 2px; }
 .cal-day { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; min-height: 58px; padding: 5px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; cursor: pointer; font: inherit; color: inherit; text-align: left; min-width: 0; }
 .cal-day.out { opacity: 0.4; }
-.cal-day.today { box-shadow: inset 0 0 0 2px var(--accent); }
+.cal-day.today .num { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 4px; border-radius: 999px; background: var(--accent); color: var(--on-accent); margin: -2px 0 0 -2px; }
 .cal-day.heavy { border-color: var(--late) !important; box-shadow: inset 0 0 0 1px var(--late); }
 .cal-day[aria-pressed="true"] { border-color: var(--fg); }
 .cal-grid .cal-day[aria-pressed="true"] { outline: 2.5px solid var(--accent-ink); outline-offset: 2px; position: relative; z-index: 1; box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 30%, transparent); }
@@ -268,7 +268,8 @@ input[type="text"], input[type="email"], input[type="password"], textarea, selec
 .mc.l2 { background: color-mix(in srgb, var(--accent) 50%, var(--surface)); }
 .mc.l3 { background: var(--accent); color: var(--on-accent); }
 .mc.l3 small { color: inherit; opacity: .85; }
-.mc.today { box-shadow: inset 0 0 0 2px var(--accent-ink); }
+.mc.today > span:first-child { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 4px; border-radius: 999px; background: var(--accent-ink); color: var(--on-accent); }
+.mc.l3.today > span:first-child { background: var(--on-accent); color: var(--accent-ink); }
 .mc .miss { position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--late); }
 .mc:hover { filter: brightness(0.97); }
 .mc.pl { outline: 1.5px dashed color-mix(in srgb, var(--muted) 60%, transparent); outline-offset: -3px; }
@@ -2526,7 +2527,7 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
   }
 
   // mise à jour automatique : si le site a changé depuis que ce navigateur l'a gardé en mémoire, on recharge la nouvelle version
-  const BUILD = "b-20261209-0055";
+  const BUILD = "b-20261209-0105";
   (async () => {
     try {
       const r = await fetch(location.pathname + "?maj=" + Date.now(), { cache: "no-store" });
