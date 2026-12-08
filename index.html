@@ -77,7 +77,7 @@ header { position: relative; flex-wrap: nowrap; }
 .install-btn i { font-style: normal; }
 @media (max-width: 520px) { .install-btn .lg { display: none; } #installTop { padding: 9px 10px; } }
 @media (max-width: 360px) { #installTop span { display: none; } }
-@media (max-width: 340px) { #pageName { display: none; } }
+@media (max-width: 440px) { #pageName { display: none; } }
 .menu-btn { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 12px; padding: 9px 12px; cursor: pointer; font: 600 0.9rem var(--font-body); }
 .menu-btn svg { display: block; }
 nav.menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; width: min(260px, 100%); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 6px; display: flex; flex-direction: column; gap: 2px; box-shadow: 0 12px 30px rgba(40, 30, 70, 0.14); }
@@ -225,6 +225,60 @@ textarea { resize: vertical; line-height: 1.6; }
 .saved { font-size: 0.8rem; color: var(--ok); }
 .count { font-family: var(--font-display); font-size: 2.4rem; font-weight: 700; line-height: 1; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: no-preference) { .task, .sub-card { transition: transform .15s ease; } .task:hover { transform: translateY(-1px); } }
+
+/* ---------- Nouvelle DA : fond gris doux, cartes arrondies sans bordure, barre latérale colorée ---------- */
+:root { --bg: #f1f2f7; --line: #e3e4ee; --side: color-mix(in srgb, var(--accent) 52%, #262046); --shadow: 0 1px 2px rgba(30, 30, 60, .04), 0 6px 20px rgba(30, 30, 60, .06); }
+:root[data-theme="dark"] { --bg: #18171f; --side: color-mix(in srgb, var(--accent) 35%, #15131f); --shadow: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #18171f; --side: color-mix(in srgb, var(--accent) 35%, #15131f); --shadow: none; } }
+.card { border-color: transparent; border-radius: 20px; padding: 20px; box-shadow: var(--shadow); }
+.task { border-color: transparent; border-radius: 16px; box-shadow: var(--shadow); }
+.sub-card { border-color: transparent; border-radius: 18px; box-shadow: var(--shadow); border-top: 5px solid var(--sub, var(--accent)); }
+.sub-card:hover { border-color: transparent; border-top-color: var(--sub, var(--accent)); transform: translateY(-2px); }
+button.btn, a.btn { border-radius: 12px; }
+input[type="text"], input[type="email"], input[type="password"], textarea, select { border-radius: 12px; }
+#view-today > .card:first-child { background: linear-gradient(120deg, var(--accent-soft), var(--surface) 75%); }
+.menu-btn { border-color: transparent; box-shadow: var(--shadow); }
+.menu-subs { border-top: 1px solid var(--line); margin-top: 4px; padding: 8px 4px 2px; display: flex; flex-direction: column; gap: 2px; max-height: 40vh; overflow-y: auto; }
+.menu-subs .side-h { color: var(--muted); padding: 2px 10px 4px; }
+.sub-link { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: transparent; color: inherit; font: 500 0.93rem var(--font-body); padding: 9px 10px; border-radius: 10px; cursor: pointer; text-align: left; min-width: 0; }
+.sub-link i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex: none; box-shadow: 0 0 0 2px color-mix(in srgb, var(--c) 30%, transparent); }
+.sub-link .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sub-link small { opacity: .7; font-size: 0.75rem; }
+.sub-link b { font-size: 0.72rem; font-weight: 700; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; display: grid; place-items: center; background: var(--late-soft); color: var(--late); }
+nav.menu .sub-link:hover { background: var(--bg); }
+nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color: var(--accent-ink); }
+.side-h { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.side { display: none; }
+@media (min-width: 960px) {
+  body.has-side:has(#app:not([hidden])) { padding-left: 290px; }
+  body.has-side #app:not([hidden]) ~ .side { display: flex; }
+  body.has-side #app { max-width: 940px; }
+  body.has-side #app .wrap { max-width: none; width: 100%; }
+  body.has-side #menuBtn, body.has-side #mainMenu { display: none !important; }
+  body.has-side .brand h1 { display: none; }
+  body.has-side #pageName { font-family: var(--font-display); font-weight: 700; font-size: 1.6rem; color: var(--fg); letter-spacing: -0.02em; }
+  .side { position: fixed; z-index: 15; top: 16px; bottom: 16px; left: 16px; width: 250px; flex-direction: column; gap: 18px; padding: 26px 0 18px 14px; background: var(--side); color: #fff; border-radius: 28px; box-shadow: 0 10px 30px color-mix(in srgb, var(--side) 35%, transparent); overflow: hidden; }
+  .side-brand { font-family: var(--font-display); font-weight: 700; font-size: 1.55rem; letter-spacing: -0.02em; padding: 0 22px 4px 12px; }
+  .side-brand span { color: color-mix(in srgb, var(--accent) 55%, #fff); }
+  .side-nav { display: flex; flex-direction: column; gap: 2px; }
+  .side-item { display: flex; align-items: center; gap: 12px; border: 0; background: transparent; color: rgba(255,255,255,.86); font: 600 0.95rem var(--font-body); padding: 11px 14px; border-radius: 14px 0 0 14px; cursor: pointer; text-align: left; position: relative; }
+  .side-item:hover { background: rgba(255,255,255,.1); color: #fff; }
+  .side-item[aria-current="page"] { background: var(--bg); color: var(--fg); }
+  .side-item[aria-current="page"] svg { color: var(--side); }
+  .side-item[aria-current="page"]::before, .side-item[aria-current="page"]::after { content: ""; position: absolute; right: 0; width: 18px; height: 18px; background: transparent; pointer-events: none; }
+  .side-item[aria-current="page"]::before { top: -18px; border-bottom-right-radius: 14px; box-shadow: 6px 6px 0 6px var(--bg); }
+  .side-item[aria-current="page"]::after { bottom: -18px; border-top-right-radius: 14px; box-shadow: 6px -6px 0 6px var(--bg); }
+  .side-subs-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; padding-right: 14px; border-top: 1px solid rgba(255,255,255,.16); padding-top: 14px; }
+  .side-subs-wrap .side-h { color: rgba(255,255,255,.65); padding: 0 12px; }
+  .side-subs { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 1px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.3) transparent; }
+  .side .sub-link { color: rgba(255,255,255,.9); }
+  .side .sub-link:hover { background: rgba(255,255,255,.1); }
+  .side .sub-link[aria-current="page"] { background: rgba(255,255,255,.2); color: #fff; }
+  .side .sub-link b { background: #fff; color: var(--late); }
+  .side .empty-subs { color: rgba(255,255,255,.7); font-size: 0.85rem; padding: 4px 12px; }
+  .side-add { border: 1px dashed rgba(255,255,255,.4); background: transparent; color: #fff; font: 600 0.88rem var(--font-body); padding: 10px 12px; border-radius: 12px; cursor: pointer; }
+  .side-add:hover { background: rgba(255,255,255,.1); }
+}
 </style>
 
 <div id="loading" class="small" style="text-align:center;padding:40vh 16px 0;color:#888">Chargement…</div>
@@ -340,6 +394,7 @@ textarea { resize: vertical; line-height: 1.6; }
       <button class="item" id="tab-account">Mon compte</button>
       <button class="item" id="tab-install">📲 Installer l'appli</button>
       <button class="item" id="tab-intro">Présentation</button>
+      <div class="menu-subs" id="menuSubsWrap" hidden><div class="side-h">Mes matières</div><div id="menuSubs"></div></div>
     </nav>
   </header>
   <div class="alert" id="syncWarn" hidden></div>
@@ -686,6 +741,26 @@ textarea { resize: vertical; line-height: 1.6; }
 
   <p class="small muted" style="text-align:center" id="footNote">Tes révisions sont enregistrées sur ton compte : tu les retrouves sur tous tes appareils.</p>
 </div>
+
+
+<!-- Barre latérale (ordinateur) : navigation + accès direct aux matières -->
+<aside class="side" id="side" aria-label="Navigation">
+  <div class="side-brand">Mémoria<span>.</span></div>
+  <nav class="side-nav">
+      <button class="side-item" type="button" data-go="today"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Aujourd'hui</span></button>
+      <button class="side-item" type="button" data-go="subjects"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg><span>Matières</span></button>
+      <button class="side-item" type="button" data-go="calendar"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Calendrier</span></button>
+      <button class="side-item" type="button" data-go="import"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg><span>Importer mes cours</span></button>
+      <button class="side-item" type="button" data-go="pdfs"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg><span>Mes PDF</span></button>
+      <button class="side-item" type="button" data-go="settings"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Réglages</span></button>
+      <button class="side-item" type="button" data-go="account"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Mon compte</span></button>
+  </nav>
+  <div class="side-subs-wrap">
+    <div class="side-h">Mes matières</div>
+    <div class="side-subs" id="sideSubs"></div>
+    <button class="side-add" id="sideAdd" type="button">+ Ajouter une matière</button>
+  </div>
+</aside>
 
 <div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-labelledby="viewerTitle">
   <div class="viewer-bar">
@@ -1561,8 +1636,37 @@ ${hlText ? `\nPassages surlignés par l'étudiant :\n"""\n${hlText}\n"""\n` : ""
     });
   }
 
+  // ---------- Barre latérale (ordi) et liste des matières du menu (téléphone) ----------
+  function subLinks(box, cls) {
+    const subs = state.subjects.slice().sort((a, b) => a.name.localeCompare(b.name, "fr", { numeric: true }) || (a.ue || "").localeCompare(b.ue || "", "fr", { numeric: true }));
+    const dupe = n => state.subjects.filter(x => x.name.toLowerCase() === n.toLowerCase()).length > 1;
+    const curSub = (current.view === "subject" || current.view === "fiche") ? current.subjectId : null;
+    box.innerHTML = "";
+    if (!subs.length) { box.innerHTML = `<div class="empty-subs">Pas encore de matière.</div>`; return; }
+    subs.forEach(sb => {
+      const due = state.chapters.filter(c => c.subjectId === sb.id).filter(c => { const r = nextReview(c); return r && r.date <= TODAY; }).length;
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "sub-link"; b.style.setProperty("--c", sb.color || "var(--accent)");
+      b.setAttribute("aria-current", sb.id === curSub ? "page" : "false");
+      b.innerHTML = `<i></i><span class="nm">${esc(sb.name)}${dupe(sb.name) && sb.ue ? ` <small>· ${esc(sb.ue)}</small>` : ""}</span>${due ? `<b title="${due} révision${due > 1 ? "s" : ""} à faire">${due}</b>` : ""}`;
+      b.onclick = () => { setMenu(false); current.subjectId = sb.id; show("subject"); };
+      box.appendChild(b);
+    });
+  }
+  function renderSide() {
+    document.body.classList.toggle("has-side", !gated());
+    const section = current.view === "fiche" ? current.from : current.view === "subject" ? "subjects" : current.view;
+    document.querySelectorAll(".side-item").forEach(b => b.setAttribute("aria-current", b.dataset.go === section && current.view !== "subject" && current.view !== "fiche" ? "page" : "false"));
+    subLinks($("sideSubs"), "side");
+    subLinks($("menuSubs"), "menu");
+    $("menuSubsWrap").hidden = !state.subjects.length;
+  }
+  document.querySelectorAll(".side-item").forEach(b => b.onclick = () => show(b.dataset.go));
+  $("sideAdd").onclick = () => { show("subjects"); setTimeout(() => $("newSubject").focus(), 50); };
+
   function render() {
     applyAccent();
+    renderSide();
     if (current.view === "today") renderToday();
     if (current.view === "subjects") renderSubjects();
     if (current.view === "subject") renderSubject();
@@ -2088,7 +2192,7 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
   }
 
   // mise à jour automatique : si le site a changé depuis que ce navigateur l'a gardé en mémoire, on recharge la nouvelle version
-  const BUILD = "b-20261208-2130";
+  const BUILD = "b-20261208-2215";
   (async () => {
     try {
       const r = await fetch(location.pathname + "?maj=" + Date.now(), { cache: "no-store" });
