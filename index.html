@@ -734,7 +734,8 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
       <h2>Mon compte</h2>
       <p style="margin:0">Connecté avec <strong id="accWho"></strong></p>
       <p class="small muted" id="accSync" style="margin:0" role="status"></p>
-      <div class="row"><button class="btn ghost" id="accLogout">Se déconnecter</button></div>
+      <p class="small" id="accCloudInfo" style="margin:0"></p>
+      <div class="row"><button class="btn" id="accReload" type="button">🔄 Recharger depuis mon compte</button><button class="btn ghost" id="accLogout">Se déconnecter</button></div>
       <span class="small" id="accOutMsg" role="status"></span>
     </div>
     <p class="small muted" id="accOff" hidden>La connexion aux comptes n'est pas disponible pour l'instant. Vérifie ta connexion internet, puis recharge la page.</p>
@@ -2768,7 +2769,7 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
     if (error) { syncFail("enregistrer", error); if (!pushTimer) pushTimer = setTimeout(pushNow, 15000); return false; }
     syncOk();
     if (!pushTimer) { state.dirty = false; delete state.allowEmpty; } // rien n'a changé pendant l'envoi
-    state.cloudAt = at; localSave();
+    state.cloudAt = at; localSave(); cloudInfo({ data: cloudData(), updated_at: at });
     setSync("Tout est enregistré sur ton compte ✓ (" + hhmm() + ")");
     return true;
   }
@@ -2797,8 +2798,8 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
     pulling = true;
     try {
       const { data: row, error } = await sb.from("memoria_state").select("data,updated_at").eq("user_id", sbUser.id).maybeSingle();
-      if (error) { syncFail("lire", error); return; }
-      syncOk();
+      if (error) { syncFail("lire", error); retryPull(); return; }
+      syncOk(); cloudInfo(row);
       if (state.ownerId !== sbUser.id) {
         // 1re connexion sur cet appareil
         if (row && hasData(row.data) && hasData(state)) { pendingCloud = row; $("accConflict").hidden = false; show("account"); return; }
@@ -2807,9 +2808,34 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
       } else if (row && !hasData(row.data) && hasData(state)) { state.dirty = true; await pushNow(); } // jamais effacer l'appareil avec un compte vide
       else if (row && (!state.cloudAt || Date.parse(row.updated_at) > Date.parse(state.cloudAt) + 5)) useCloud(row);
       else setSync("Tout est enregistré sur ton compte ✓ (" + hhmm() + ")");
-    } catch (e) { syncFail("lire", e); }
+    } catch (e) { syncFail("lire", e); retryPull(); }
     finally { pulling = false; }
   }
+  // la lecture du compte a échoué (réseau qui hésite juste après l'installation…) : on réessaie tout seul
+  let pullRetry = null;
+  function retryPull() { if (pullRetry) return; pullRetry = setTimeout(() => { pullRetry = null; pullCloud(); }, 8000); }
+  // ce qu'il y a vraiment sur le compte en ligne (pour vérifier d'un coup d'œil sur chaque appareil)
+  function cloudInfo(row) {
+    const d = (row && row.data) || {};
+    const ns = Array.isArray(d.subjects) ? d.subjects.length : 0, nc = Array.isArray(d.chapters) ? d.chapters.length : 0;
+    $("accCloudInfo").textContent = !row ? "Sur ton compte en ligne : rien d'enregistré pour l'instant."
+      : "Sur ton compte en ligne : " + ns + " matière" + (ns > 1 ? "s" : "") + ", " + nc + " cours" + (row.updated_at ? " · dernier enregistrement le " + new Date(row.updated_at).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "") + ".";
+  }
+  $("accReload").onclick = async () => {
+    if (!sb || !sbUser) return;
+    $("accReload").disabled = true; setSync("Lecture de ton compte…");
+    try {
+      if (state.ownerId === sbUser.id && state.dirty) await pushNow();
+      const { data: row, error } = await sb.from("memoria_state").select("data,updated_at").eq("user_id", sbUser.id).maybeSingle();
+      if (error) syncFail("lire", error);
+      else {
+        syncOk(); cloudInfo(row);
+        if (row && hasData(row.data)) { pendingCloud = null; $("accConflict").hidden = true; useCloud(row); setSync("Rechargé depuis ton compte ✓ (" + hhmm() + ")"); }
+        else setSync("Ton compte en ligne est vide : rien à recharger. Vérifie que tu es connecté(e) avec la bonne adresse mail.");
+      }
+    } catch (e) { syncFail("lire", e); }
+    $("accReload").disabled = false;
+  };
   $("accKeepCloud").onclick = () => { $("accConflict").hidden = true; if (pendingCloud) useCloud(pendingCloud); pendingCloud = null; show("today"); };
   $("accKeepLocal").onclick = () => { $("accConflict").hidden = true; pendingCloud = null; state.ownerId = sbUser.id; pushNow(); show("today"); };
 
@@ -2895,7 +2921,7 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
     // on ne laisse pas tes données sur l'appareil (ordi partagé, téléphone prêté…)
     state = { accent: state.accent, seenIntro: true, setupDone: true, example: false, dataVersion: 7, subjects: [], chapters: [] };
     Object.keys(pdfDocs).forEach(k => delete pdfDocs[k]); Object.keys(pdfCache).forEach(k => delete pdfCache[k]); Object.keys(pdfFiles).forEach(k => delete pdfFiles[k]);
-    sbUser = null; recovering = false; pendingCloud = null; $("accConflict").hidden = true;
+    sbUser = null; recovering = false; pendingCloud = null; $("accConflict").hidden = true; $("accCloudInfo").textContent = "";
     localSave(); $("accLogout").disabled = false; show("account"); showIntro(true);
   };
 
@@ -2934,7 +2960,7 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
   }
 
   // mise à jour automatique : si le site a changé depuis que ce navigateur l'a gardé en mémoire, on recharge la nouvelle version
-  const BUILD = "b-20261209-0200";
+  const BUILD = "b-20261209-1000";
   // nouvelle version en ligne ? On recharge tout seul : à l'ouverture, quand on revient sur l'appli, et toutes les 15 min
   let lastCheck = 0;
   async function checkUpdate() {
