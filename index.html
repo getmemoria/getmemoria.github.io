@@ -91,6 +91,8 @@ nav.menu .menu-colors { display: flex; align-items: center; justify-content: spa
 .task { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--sub, var(--accent)); border-radius: 12px; padding: 12px 14px; }
 .task .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 0.82rem; color: var(--muted); }
 .task.important { border-left-color: var(--late); }
+.qcm-runs { display: grid; gap: 4px; margin-top: 8px; }
+.qcm-runs:empty { display: none; }
 .rate { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .rate .rb { border: 1.5px solid var(--line, #dde); background: #fff; border-radius: 999px; padding: 5px 11px; font: inherit; font-size: .85rem; cursor: pointer; color: inherit; }
 .rate .rb[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent, #fff); }
@@ -931,6 +933,7 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
       <div class="ai-panel" data-panel="qcm" hidden>
         <div id="qcmHome">
           <div class="row" style="justify-content:space-between"><span class="small muted" id="qcmCount"></span><span class="row"><button class="btn primary" id="qcmStart" type="button">▶ M'entraîner</button><button class="btn ghost small" id="qcmMore" type="button">+ Ajouter des QCM</button><button class="btn ghost small" id="qcmClear" type="button">Effacer</button></span></div>
+          <div class="qcm-runs small muted" id="qcmRuns"></div>
           <div id="qcmMake"><div class="linkbox ai-flow">
           <p class="small" style="margin:0"><strong>1.</strong> Copie la consigne. <strong>2.</strong> Colle-la dans Claude, ChatGPT ou Gemini (gratuits) avec le PDF de ton cours. <strong>3.</strong> Colle sa réponse ici.</p>
           <div class="row"><button class="btn primary small" id="qcmCopy" type="button">Copier la consigne</button><span class="saved" id="qcmCopied" hidden>Copiée ✓</span></div>
@@ -2205,6 +2208,8 @@ Réponds uniquement avec le texte du podcast.${ficheBit(ch)}`;
     const n = (ch.qcm || []).length;
     $("qcmCount").textContent = n ? `${n} QCM${ch.qcmBest != null ? ` · ton meilleur score : ${ch.qcmBest} %` : ""}` : "";
     $("qcmStart").hidden = $("qcmClear").hidden = $("qcmMore").hidden = !n;
+    const runs = (ch.qcmRuns || []).slice().reverse();
+    $("qcmRuns").innerHTML = n && runs.length ? runs.map(r => `<div>📝 Fait le ${new Date(r.at).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })} à ${new Date(r.at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })} · <strong style="color:${r.pct >= 70 ? "var(--ok, #2f9e44)" : r.pct >= 50 ? "inherit" : "var(--late)"}">${r.pct} %</strong> de réussite</div>`).join("") : "";
     if (!qcmAdding) $("qcmMake").hidden = !!n;
     // annales
     const st = styleOf(ch);
@@ -2234,7 +2239,7 @@ Réponds uniquement avec le texte du podcast.${ficheBit(ch)}`;
     $("qcmText").value = ""; $("qcmMsg").textContent = `${fresh.length} QCM ajouté${fresh.length > 1 ? "s" : ""} ✓`; qcmAdding = false; renderAi();
   };
   $("qcmMore").onclick = () => { qcmAdding = true; $("qcmMake").hidden = false; $("qcmMsg").textContent = ""; };
-  $("qcmClear").onclick = () => { const ch = curCh(); if (!ch) return; if ($("qcmClear").dataset.sure !== "1") { $("qcmClear").dataset.sure = "1"; $("qcmClear").textContent = "Sûr ? Effacer les QCM"; setTimeout(() => { $("qcmClear").dataset.sure = ""; $("qcmClear").textContent = "Effacer"; }, 3000); return; } ch.qcm = []; delete ch.qcmBest; $("qcmClear").dataset.sure = ""; $("qcmClear").textContent = "Effacer"; save(); renderAi(); };
+  $("qcmClear").onclick = () => { const ch = curCh(); if (!ch) return; if ($("qcmClear").dataset.sure !== "1") { $("qcmClear").dataset.sure = "1"; $("qcmClear").textContent = "Sûr ? Effacer les QCM"; setTimeout(() => { $("qcmClear").dataset.sure = ""; $("qcmClear").textContent = "Effacer"; }, 3000); return; } ch.qcm = []; delete ch.qcmBest; delete ch.qcmRuns; $("qcmClear").dataset.sure = ""; $("qcmClear").textContent = "Effacer"; save(); renderAi(); };
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const L = i => String.fromCharCode(65 + i);
   function qBlock(item, idx, total, picked, reveal, onToggle) {
@@ -2264,7 +2269,7 @@ Réponds uniquement avec le texte du podcast.${ficheBit(ch)}`;
     const box = $("qcmPlay"); box.innerHTML = "";
     if (qplay.i >= qplay.items.length) {
       const pct = Math.round(qplay.good / qplay.items.length * 100), ch = curCh();
-      if (ch && (ch.qcmBest == null || pct > ch.qcmBest)) { ch.qcmBest = pct; save(); }
+      if (ch && !qplay.saved) { qplay.saved = true; if (ch.qcmBest == null || pct > ch.qcmBest) ch.qcmBest = pct; (ch.qcmRuns = ch.qcmRuns || []).push({ at: new Date().toISOString(), pct, n: qplay.items.length }); save(); }
       box.innerHTML = `<div class="qscore"><div class="big">${pct} %</div><div>${qplay.good} bonne${qplay.good > 1 ? "s" : ""} réponse${qplay.good > 1 ? "s" : ""} sur ${qplay.items.length}</div><div class="row"><button class="btn primary" id="qcmAgain" type="button">Recommencer</button><button class="btn ghost" id="qcmQuit" type="button">Terminer</button></div></div>`;
       $("qcmAgain").onclick = () => $("qcmStart").onclick();
       $("qcmQuit").onclick = () => { qplay = null; $("qcmPlay").hidden = true; $("qcmHome").hidden = false; renderAi(); };
@@ -3138,7 +3143,7 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
   }
 
   // mise à jour automatique : si le site a changé depuis que ce navigateur l'a gardé en mémoire, on recharge la nouvelle version
-  const BUILD = "b-20261209-1130";
+  const BUILD = "b-20261209-1200";
   // nouvelle version en ligne ? On recharge tout seul : à l'ouverture, quand on revient sur l'appli, et toutes les 15 min
   let lastCheck = 0;
   async function checkUpdate() {
