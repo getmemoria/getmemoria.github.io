@@ -228,15 +228,22 @@ textarea { resize: vertical; line-height: 1.6; }
 @media (prefers-reduced-motion: no-preference) { .task, .sub-card { transition: transform .15s ease; } .task:hover { transform: translateY(-1px); } }
 
 /* ---------- Nouvelle DA : fond gris doux, cartes arrondies sans bordure, barre latérale colorée ---------- */
-:root { --bg: #eef1f8; --line: #e3e6f0; --side: var(--th-side, #3b5bdb); --shadow: 0 1px 2px rgba(30, 30, 60, .04), 0 6px 20px rgba(30, 30, 60, .06); }
-:root[data-theme="dark"] { --bg: #18171f; --side: color-mix(in srgb, var(--th-side, #3b5bdb) 45%, #14131c); --shadow: none; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #18171f; --side: color-mix(in srgb, var(--th-side, #3b5bdb) 45%, #14131c); --shadow: none; } }
+:root { --bg: var(--th-bg, #eef1f8); --line: #e3e6f0; --side: var(--th-side, #3b5bdb); --side-fg: var(--th-side-fg, #fff); --shadow: 0 1px 2px rgba(30, 30, 60, .04), 0 6px 20px rgba(30, 30, 60, .06); }
+:root[data-theme="dark"] { --bg: #18171f; --side: color-mix(in srgb, var(--th-side, #3b5bdb) 45%, #14131c); --side-fg: #fff; --shadow: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #18171f; --side: color-mix(in srgb, var(--th-side, #3b5bdb) 45%, #14131c); --side-fg: #fff; --shadow: none; } }
 .card { border-color: transparent; border-radius: 20px; padding: 20px; box-shadow: var(--shadow); }
 .task { border-color: transparent; border-radius: 16px; box-shadow: var(--shadow); }
 .sub-card { border-color: transparent; border-radius: 18px; box-shadow: var(--shadow); border-top: 5px solid var(--sub, var(--accent)); }
 .sub-card:hover { border-color: transparent; border-top-color: var(--sub, var(--accent)); transform: translateY(-2px); }
 button.btn, a.btn { border-radius: 12px; }
 input[type="text"], input[type="email"], input[type="password"], textarea, select { border-radius: 12px; }
+.pals { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.pal { display: flex; flex-direction: column; gap: 8px; border: 2px solid transparent; background: var(--bg); border-radius: 14px; padding: 8px; cursor: pointer; text-align: left; font: 600 0.85rem var(--font-body); color: var(--fg); }
+.pal:hover { border-color: var(--line); }
+.pal[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.pal-c { display: flex; height: 42px; border-radius: 10px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); }
+.pal-c i { flex: 1; }
+.pal-n { padding: 0 2px; }
 .hero { position: relative; overflow: hidden; flex-direction: row; align-items: center; justify-content: space-between; gap: 20px; padding: 26px 28px; }
 .hero::before, .hero::after { content: ""; position: absolute; border-radius: 50%; background: var(--accent-soft); pointer-events: none; }
 .hero::before { width: 230px; height: 230px; right: 120px; top: -110px; }
@@ -279,28 +286,28 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
   body.has-side #menuBtn, body.has-side #mainMenu { display: none !important; }
   body.has-side .brand h1 { display: none; }
   body.has-side #pageName { font-family: var(--font-display); font-weight: 700; font-size: 1.6rem; color: var(--fg); letter-spacing: -0.02em; }
-  .side { position: fixed; z-index: 15; top: 16px; bottom: 16px; left: 16px; width: 250px; flex-direction: column; gap: 18px; padding: 26px 0 18px 14px; background: var(--side); color: #fff; border-radius: 28px; box-shadow: 0 10px 30px color-mix(in srgb, var(--side) 35%, transparent); overflow: hidden; }
+  .side { position: fixed; z-index: 15; top: 16px; bottom: 16px; left: 16px; width: 250px; flex-direction: column; gap: 18px; padding: 26px 0 18px 14px; background: var(--side); color: var(--side-fg); border-radius: 28px; box-shadow: 0 10px 30px color-mix(in srgb, var(--side) 35%, transparent); overflow: hidden; }
   .side-brand { font-family: var(--font-display); font-weight: 700; font-size: 1.55rem; letter-spacing: -0.02em; padding: 0 22px 4px 12px; }
   .side-brand span { color: var(--dot); }
   .side-nav { display: flex; flex-direction: column; gap: 2px; }
-  .side-item { display: flex; align-items: center; gap: 12px; border: 0; background: transparent; color: rgba(255,255,255,.86); font: 600 0.95rem var(--font-body); padding: 11px 14px; border-radius: 14px 0 0 14px; cursor: pointer; text-align: left; position: relative; }
-  .side-item:hover { background: rgba(255,255,255,.1); color: #fff; }
+  .side-item { display: flex; align-items: center; gap: 12px; border: 0; background: transparent; color: color-mix(in srgb, var(--side-fg) 86%, transparent); font: 600 0.95rem var(--font-body); padding: 11px 14px; border-radius: 14px 0 0 14px; cursor: pointer; text-align: left; position: relative; }
+  .side-item:hover { background: color-mix(in srgb, var(--side-fg) 10%, transparent); color: var(--side-fg); }
   .side-item[aria-current="page"] { background: var(--bg); color: var(--fg); }
   .side-item[aria-current="page"] svg { color: var(--accent); }
   .side-item[aria-current="page"]::before, .side-item[aria-current="page"]::after { content: ""; position: absolute; right: 0; width: 18px; height: 18px; background: transparent; pointer-events: none; }
   .side-item[aria-current="page"]::before { top: -18px; border-bottom-right-radius: 14px; box-shadow: 6px 6px 0 6px var(--bg); }
   .side-item[aria-current="page"]::after { bottom: -18px; border-top-right-radius: 14px; box-shadow: 6px -6px 0 6px var(--bg); }
-  .side-subs-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; padding-right: 14px; border-top: 1px solid rgba(255,255,255,.16); padding-top: 14px; }
-  .side-subs-wrap .side-h { color: rgba(255,255,255,.65); padding: 0 12px; }
-  .side-subs { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 1px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.3) transparent; }
-  .side .sub-link { color: rgba(255,255,255,.9); }
-  .side .sub-link:hover { background: rgba(255,255,255,.1); }
-  .side .sub-link[aria-current="page"] { background: rgba(255,255,255,.2); color: #fff; }
-  .side .sub-link i { box-shadow: 0 0 0 2px rgba(255,255,255,.85); }
-  .side .sub-link b { background: var(--dot); color: #16213e; }
-  .side .empty-subs { color: rgba(255,255,255,.7); font-size: 0.85rem; padding: 4px 12px; }
-  .side-add { border: 1px dashed rgba(255,255,255,.4); background: transparent; color: #fff; font: 600 0.88rem var(--font-body); padding: 10px 12px; border-radius: 12px; cursor: pointer; }
-  .side-add:hover { background: rgba(255,255,255,.1); }
+  .side-subs-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; padding-right: 14px; border-top: 1px solid color-mix(in srgb, var(--side-fg) 16%, transparent); padding-top: 14px; }
+  .side-subs-wrap .side-h { color: color-mix(in srgb, var(--side-fg) 65%, transparent); padding: 0 12px; }
+  .side-subs { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 1px; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--side-fg) 30%, transparent) transparent; }
+  .side .sub-link { color: color-mix(in srgb, var(--side-fg) 90%, transparent); }
+  .side .sub-link:hover { background: color-mix(in srgb, var(--side-fg) 10%, transparent); }
+  .side .sub-link[aria-current="page"] { background: color-mix(in srgb, var(--side-fg) 20%, transparent); color: var(--side-fg); }
+  .side .sub-link i { box-shadow: 0 0 0 2px color-mix(in srgb, var(--side-fg) 85%, transparent); }
+  .side .sub-link b { background: var(--side-fg); color: var(--side); }
+  .side .empty-subs { color: color-mix(in srgb, var(--side-fg) 70%, transparent); font-size: 0.85rem; padding: 4px 12px; }
+  .side-add { border: 1px dashed color-mix(in srgb, var(--side-fg) 40%, transparent); background: transparent; color: var(--side-fg); font: 600 0.88rem var(--font-body); padding: 10px 12px; border-radius: 12px; cursor: pointer; }
+  .side-add:hover { background: color-mix(in srgb, var(--side-fg) 10%, transparent); }
 }
 </style>
 
@@ -533,9 +540,9 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
   <!-- RÉGLAGES -->
   <section id="view-settings" class="wrap" style="gap:16px" hidden>
     <div class="card">
-      <h2>Couleur du site</h2>
-      <p class="small muted" style="margin:0">Choisis la couleur principale de Mémoria.</p>
-      <div class="swatches" id="accentPicker" aria-label="Couleur du site"></div>
+      <h2>Palette de couleurs</h2>
+      <p class="small muted" style="margin:0">Choisis l'ambiance de Mémoria. Tes matières prennent des nuances de la même palette.</p>
+      <div class="pals" id="accentPicker" aria-label="Palette de couleurs"></div>
     </div>
     <div class="card">
       <h2>Mes J</h2>
@@ -810,11 +817,13 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
   const J_DEFAUT = [0, 3, 7, 14, 30];
   // thèmes : une couleur forte, la barre latérale, une teinte douce et des nuances de la même famille pour les matières
   const THEMES = {
-    Bleu:    { c: "#3b5bdb", side: "#3b5bdb", soft: "#e5ebff", ink: "#2f4ac0", dot: "#ffd43b", subs: ["#3b5bdb", "#748ffc", "#15aabf", "#91a7ff", "#4263eb", "#66d9e8"] },
-    Violet:  { c: "#6c5ce7", side: "#2a2463", soft: "#ece9ff", ink: "#4b3cc4", dot: "#a99bff", subs: ["#6c5ce7", "#a99bff", "#4b3cc4", "#b197fc", "#7950f2", "#a0c4ff"] },
-    Matcha:  { c: "#2f7a55", side: "#1f4d3a", soft: "#e3efe2", ink: "#1f5c3e", dot: "#c6f36b", subs: ["#2f7a55", "#6fbf8e", "#3f9b6e", "#a3d9a5", "#c9b46a", "#1f5c3e"] },
-    Corail:  { c: "#f0643c", side: "#3d1f45", soft: "#ffe9df", ink: "#c94a26", dot: "#ff8a5b", subs: ["#f0643c", "#f0508c", "#ff9e7a", "#b65fcf", "#ffc078", "#e8590c"] },
-    Rose:    { c: "#e64980", side: "#5a1e3e", soft: "#ffe3ee", ink: "#c2255c", dot: "#ffa8c5", subs: ["#e64980", "#f783ac", "#ae3ec9", "#faa2c1", "#cc5de8", "#c2255c"] }
+    Bleu:   { label: "Bleu électrique", c: "#3b5bdb", side: "#3b5bdb", fg: "#fff", soft: "#e5ebff", ink: "#2f4ac0", dot: "#ffd43b", bg: "#eef1f8", show: ["#3b5bdb", "#748ffc", "#e5ebff", "#ffd43b"], subs: ["#3b5bdb", "#748ffc", "#15aabf", "#91a7ff", "#4263eb", "#66d9e8"] },
+    Ciel:   { label: "Bleu doux + blanc", c: "#5b8fc0", side: "#8db4d6", fg: "#13304d", soft: "#d6e6f2", ink: "#2f5f8c", dot: "#ffffff", bg: "#f2f7fb", show: ["#8db4d6", "#d6e6f2", "#f2f7fb", "#ffffff"], subs: ["#8db4d6", "#5b8fc0", "#3f74a6", "#a9c9e4", "#7aa7cf", "#2f5f8c"] },
+    Noir:   { label: "Noir + argent", c: "#2b2b2b", side: "#0d0d0d", fg: "#fff", soft: "#e6e6e6", ink: "#1a1a1a", dot: "#bdbdbd", bg: "#f2f2f2", show: ["#0d0d0d", "#2b2b2b", "#8e8e8e", "#e6e6e6"], subs: ["#2b2b2b", "#8e8e8e", "#5a5a5a", "#b5b5b5", "#0d0d0d", "#747474"] },
+    Cosy:   { label: "Beige + marron", c: "#a67c52", side: "#6b4e3d", fg: "#fff", soft: "#f3e9dd", ink: "#6b4e3d", dot: "#e6d5c1", bg: "#faf5ef", show: ["#f3e9dd", "#e6d5c1", "#a67c52", "#6b4e3d"], subs: ["#a67c52", "#6b4e3d", "#c9a27e", "#8a6446", "#d4b896", "#b08968"] },
+    Sauge:  { label: "Sauge + crème", c: "#6d8466", side: "#a8b5a0", fg: "#1f2a1d", soft: "#e3e9df", ink: "#3f5239", dot: "#fafaf7", bg: "#f2f5ef", show: ["#a8b5a0", "#c7d3c1", "#f2f5ef", "#fafaf7"], subs: ["#a8b5a0", "#6d8466", "#4f6449", "#c7d3c1", "#8fa087", "#3f5239"] },
+    Marine: { label: "Marine + blanc", c: "#1e2f4f", side: "#0f1e3a", fg: "#fff", soft: "#e1e7f1", ink: "#1e2f4f", dot: "#a7b6d0", bg: "#f3f5f9", show: ["#0f1e3a", "#1e2f4f", "#a7b6d0", "#ffffff"], subs: ["#1e2f4f", "#a7b6d0", "#3c5580", "#6f86ad", "#0f1e3a", "#8ea0c0"] },
+    Poudre: { label: "Rose poudré + gris", c: "#b07c84", side: "#d7b1b7", fg: "#3a2a2d", soft: "#f6e6e9", ink: "#8a5560", dot: "#6f6f6f", bg: "#f8f4f4", show: ["#d7b1b7", "#eac5cc", "#d8d8d8", "#6f6f6f"], subs: ["#d7b1b7", "#b07c84", "#6f6f6f", "#c4949b", "#a0a0a0", "#8a5560"] }
   };
   const OLD_SUB_COLORS = ["#b9a7e8", "#9fd8c0", "#f5b998", "#9cc7ec", "#f1a7c3", "#e8d58f"];
   const theme = () => THEMES[state && state.accent] || THEMES.Bleu;
@@ -866,6 +875,8 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
     state.subjects.forEach((sb, i) => { if (!sb.color || OLD_SUB_COLORS.includes(sb.color)) sb.color = subColor(i); });
     save();
   }
+  // les anciennes ambiances (Violet, Matcha, Corail…) ont été remplacées : on repasse en Bleu avec des matières assorties
+  if (!THEMES[state.accent]) { state.accent = "Bleu"; state.subjects.forEach((sb, i) => { if (!THEMES.Bleu.subs.includes(sb.color)) sb.color = subColor(i); }); save(); }
   function setTheme(name) {
     const before = theme();
     state.accent = name;
@@ -875,9 +886,9 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
   }
   function applyAccent() {
     const t = theme(), st = document.documentElement.style;
-    st.setProperty("--accent", t.c); st.setProperty("--th-side", t.side); st.setProperty("--th-soft", t.soft); st.setProperty("--th-ink", t.ink); st.setProperty("--dot", t.dot);
+    st.setProperty("--accent", t.c); st.setProperty("--th-side", t.side); st.setProperty("--th-soft", t.soft); st.setProperty("--th-ink", t.ink); st.setProperty("--dot", t.dot); st.setProperty("--th-bg", t.bg); st.setProperty("--th-side-fg", t.fg);
     const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = t.side;
-    $("accentPicker").querySelectorAll(".swatch").forEach(b => b.setAttribute("aria-pressed", b.dataset.name === (THEMES[state.accent] ? state.accent : "Bleu")));
+    $("accentPicker").querySelectorAll(".pal").forEach(b => b.setAttribute("aria-pressed", b.dataset.name === (THEMES[state.accent] ? state.accent : "Bleu")));
     const pick = $("subjectColorPick");
     if (pick.dataset.theme !== state.accent) {
       pick.dataset.theme = state.accent; pick.innerHTML = "";
@@ -891,7 +902,8 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
   }
   Object.entries(THEMES).forEach(([name, t]) => {
     const b = document.createElement("button");
-    b.className = "swatch"; b.style.background = `linear-gradient(135deg, ${t.side} 50%, ${t.c} 50%)`; b.dataset.name = name; b.title = name; b.setAttribute("aria-label", "Thème " + name);
+    b.type = "button"; b.className = "pal"; b.dataset.name = name; b.setAttribute("aria-label", "Palette " + t.label);
+    b.innerHTML = `<span class="pal-c">${t.show.map(c => `<i style="background:${c}"></i>`).join("")}</span><span class="pal-n">${t.label}</span>`;
     b.onclick = () => setTheme(name);
     $("accentPicker").appendChild(b);
   });
@@ -2279,7 +2291,7 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
   }
 
   // mise à jour automatique : si le site a changé depuis que ce navigateur l'a gardé en mémoire, on recharge la nouvelle version
-  const BUILD = "b-20261208-2330";
+  const BUILD = "b-20261208-2345";
   (async () => {
     try {
       const r = await fetch(location.pathname + "?maj=" + Date.now(), { cache: "no-store" });
