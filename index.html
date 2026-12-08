@@ -1107,7 +1107,7 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
     if (state.ownerId) { state.dirty = true; if (sbUser && state.ownerId === sbUser.id) schedulePush(); }
     localSave();
   }
-  save();
+  localSave(); // (avant : save(), qui marquait l'appareil « modifié » à chaque ouverture et pouvait écraser le compte avec une vieille copie)
 
   // ---------- Couleur du site ----------
   const $ = id => document.getElementById(id);
@@ -2935,9 +2935,52 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
   function setSync(t) { $("accSync").textContent = t; }
   function cloudData() { const d = { ...state }; LOCAL_ONLY.forEach(k => delete d[k]); return d; }
   function schedulePush() { clearTimeout(pushTimer); pushTimer = setTimeout(pushNow, 600); setSync("Enregistrement en cours…"); }
+  // fusion : quand le compte a changé ailleurs pendant que cet appareil avait aussi des changements,
+  // on garde TOUT (rien n'est perdu) : cours, fiches, flashcards, QCM, annales, révisions faites
+  function mergeStates(cloud, local) {
+    const byId = (a, b, key, pick) => {
+      const out = (a || []).slice(), idx = new Map(out.map((x, i) => [key(x), i]));
+      (b || []).forEach(x => { const k = key(x); if (!idx.has(k)) { idx.set(k, out.length); out.push(x); } else if (pick) out[idx.get(k)] = pick(out[idx.get(k)], x); });
+      return out;
+    };
+    const lowQ = x => (x.q || "").trim().toLowerCase();
+    const chap = (c, l) => {
+      const m = { ...l, ...c };
+      m.cards = byId(c.cards, l.cards, lowQ);
+      m.qcm = byId(c.qcm, l.qcm, lowQ);
+      m.annales = byId(c.annales, l.annales, x => x.id);
+      m.qcmRuns = byId(c.qcmRuns, l.qcmRuns, x => x.at).sort((a, b) => a.at.localeCompare(b.at));
+      if (l.qcmBest != null && (c.qcmBest == null || l.qcmBest > c.qcmBest)) m.qcmBest = l.qcmBest;
+      ["fiche", "podcast", "link"].forEach(k => { if (!(c[k] || "").trim() && (l[k] || "").trim()) m[k] = l[k]; else if ((l[k] || "").length > (c[k] || "").length + 20) m[k] = l[k]; });
+      if (!c.pdf && l.pdf) m.pdf = l.pdf;
+      if (Array.isArray(c.reviews) && Array.isArray(l.reviews) && c.reviews.length === l.reviews.length)
+        m.reviews = c.reviews.map((r, i) => { const o = l.reviews[i]; return !r.done && o && o.done ? { ...o } : r; });
+      ["cards", "qcm", "annales", "qcmRuns"].forEach(k => { if (!m[k].length && !c[k] && !l[k]) delete m[k]; });
+      return m;
+    };
+    const d = { ...local, ...cloud };
+    d.subjects = byId(cloud.subjects, local.subjects, x => x.id);
+    d.chapters = byId(cloud.chapters, local.chapters, x => x.id, chap);
+    d.exams = byId(cloud.exams, local.exams, x => x.id);
+    if (!d.exams.length && !cloud.exams && !local.exams) delete d.exams;
+    LOCAL_ONLY.forEach(k => delete d[k]);
+    return d;
+  }
   async function pushNow() {
     clearTimeout(pushTimer); pushTimer = null;
     if (!sb || !sbUser || state.ownerId !== sbUser.id) return true;
+    // le compte a-t-il été modifié ailleurs depuis la dernière synchro de cet appareil ? Alors on fusionne au lieu d'écraser
+    if (!state.allowEmpty) {
+      try {
+        const { data: row, error: e0 } = await sb.from("memoria_state").select("data,updated_at").eq("user_id", sbUser.id).maybeSingle();
+        if (e0) { syncFail("lire", e0); if (!pushTimer) pushTimer = setTimeout(pushNow, 15000); return false; }
+        if (row && hasData(row.data) && (!state.cloudAt || Date.parse(row.updated_at) > Date.parse(state.cloudAt) + 5)) {
+          const keep = {}; LOCAL_ONLY.forEach(k => { if (k in state) keep[k] = state[k]; });
+          state = { ...mergeStates(row.data, state), ...keep, seenIntro: true, setupDone: true };
+          lastSmooth = null; localSave(); try { render(); } catch (e) {}
+        }
+      } catch (e) { syncFail("lire", e); return false; }
+    }
     // sécurité : un appareil vide n'écrase jamais un compte rempli (sauf « Repartir de zéro »)
     if (!hasData(state) && !state.allowEmpty) {
       try {
@@ -3013,7 +3056,15 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
       if (error) syncFail("lire", error);
       else {
         syncOk(); cloudInfo(row);
-        if (row && hasData(row.data)) { pendingCloud = null; $("accConflict").hidden = true; useCloud(row); setSync("Rechargé depuis ton compte ✓ (" + hhmm() + ")"); }
+        if (row && hasData(row.data)) {
+          pendingCloud = null; $("accConflict").hidden = true;
+          if (state.ownerId === sbUser.id && hasData(state)) { // on fusionne : rien de ce qui est sur cet appareil n'est perdu
+            const keep = {}; LOCAL_ONLY.forEach(k => { if (k in state) keep[k] = state[k]; });
+            state = { ...mergeStates(row.data, state), ...keep, seenIntro: true, setupDone: true, cloudAt: row.updated_at };
+            lastSmooth = null; localSave(); render(); state.dirty = true; await pushNow();
+          } else useCloud(row);
+          setSync("Rechargé depuis ton compte ✓ (" + hhmm() + ")");
+        }
         else setSync("Ton compte en ligne est vide : rien à recharger. Vérifie que tu es connecté(e) avec la bonne adresse mail.");
       }
     } catch (e) { syncFail("lire", e); }
@@ -3143,7 +3194,7 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
   }
 
   // mise à jour automatique : si le site a changé depuis que ce navigateur l'a gardé en mémoire, on recharge la nouvelle version
-  const BUILD = "b-20261209-1200";
+  const BUILD = "b-20261209-1230";
   // nouvelle version en ligne ? On recharge tout seul : à l'ouverture, quand on revient sur l'appli, et toutes les 15 min
   let lastCheck = 0;
   async function checkUpdate() {
