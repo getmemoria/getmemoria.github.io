@@ -444,9 +444,23 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
 <section class="setup" id="setup" hidden>
   <div class="setup-in">
     <div class="intro-brand">Mémoria<span>.</span></div>
-    <div class="setup-prog"><span id="setupStepTxt">Étape 1 sur 4</span><div class="bar"><i id="setupBar"></i></div></div>
+    <div class="setup-prog"><span id="setupStepTxt">Étape 1 sur 5</span><div class="bar"><i id="setupBar"></i></div></div>
 
     <div class="card setup-step" data-step="1">
+      <h2>Où est-ce que tu étudies ?</h2>
+      <p class="small muted" style="margin:0">Pour te retrouver plus tard avec les étudiants de ta fac et de ta promo. Facultatif : tu peux passer, et le changer dans Réglages.</p>
+      <label class="small muted" for="spRegion">Région</label>
+      <select id="spRegion"></select>
+      <label class="small muted" for="spStudies">Tes études</label>
+      <select id="spStudies"></select>
+      <label class="small muted" for="spSchool">Ta fac ou ton école</label>
+      <input type="text" id="spSchool" list="spSchoolList" maxlength="80" placeholder="Commence à écrire, ou choisis dans la liste" autocomplete="off">
+      <datalist id="spSchoolList"></datalist>
+      <label class="small muted" for="spYear">Ton année</label>
+      <select id="spYear"></select>
+    </div>
+
+    <div class="card setup-step" data-step="2" hidden>
       <h2>Quels J veux-tu utiliser ?</h2>
       <p class="small muted" style="margin:0">Ce sont les jours où tu revois un chapitre après l'avoir vu en cours. J0 = le jour même.</p>
       <label class="opt"><input type="radio" name="jmode" value="default" checked> <span><b>Classique : J0, J3, J7, J14, J30</b><br><span class="small muted">Le plus utilisé, parfait pour commencer.</span></span></label>
@@ -455,13 +469,13 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
       <span class="small" id="setupJsMsg" style="color:var(--late)"></span>
     </div>
 
-    <div class="card setup-step" data-step="2" hidden>
+    <div class="card setup-step" data-step="3" hidden>
       <h2>Combien de révisions maximum par jour ?</h2>
       <p class="small muted" style="margin:0">Au-delà, Mémoria te prévient et peut répartir le surplus sur les jours suivants. Tu pourras le changer dans Réglages.</p>
       <div class="row"><input type="number" id="setupMax" min="1" max="50" value="6"> <span class="muted">révisions par jour</span></div>
     </div>
 
-    <div class="card setup-step" data-step="3" hidden>
+    <div class="card setup-step" data-step="4" hidden>
       <h2>Ajoute ta première matière</h2>
       <p class="small muted" style="margin:0">Si tes cours sont rangés en UE, indique-la : tes matières seront classées par UE.</p>
       <input type="text" id="setupUe" placeholder="UE (facultatif, ex. UE21)" maxlength="40">
@@ -470,7 +484,7 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
       <div class="row small"><span class="muted">Tu as plein de matières ?</span><button class="btn ghost small" id="setupImport" type="button">Les importer d'un coup depuis une photo</button></div>
     </div>
 
-    <div class="card setup-step" data-step="4" hidden>
+    <div class="card setup-step" data-step="5" hidden>
       <h2>Ajoute ton premier chapitre</h2>
       <p class="small muted" style="margin:0">Un chapitre = un cours ou une notion. Indique le jour où tu l'as vu en cours : Mémoria calcule ses dates de révision. Si c'était il y a plusieurs jours, les révisions déjà passées sont comptées comme faites.</p>
       <input type="text" id="setupCh" placeholder="Chapitre (ex. Le cycle cardiaque)" maxlength="80">
@@ -656,6 +670,20 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
       <h2>Palette de couleurs</h2>
       <p class="small muted" style="margin:0">Choisis l'ambiance de Mémoria. Tes matières prennent des nuances de la même palette.</p>
       <div class="pals" id="accentPicker" aria-label="Palette de couleurs"></div>
+    </div>
+    <div class="card" id="studyCard">
+      <h2>🎓 Mes études</h2>
+      <p class="small muted" style="margin:0">Ta fac et ta promo : ça servira à te retrouver avec les étudiants de ta promo.</p>
+      <label class="small muted" for="pfRegion">Région</label>
+      <select id="pfRegion"></select>
+      <label class="small muted" for="pfStudies">Tes études</label>
+      <select id="pfStudies"></select>
+      <label class="small muted" for="pfSchool">Ta fac ou ton école</label>
+      <input type="text" id="pfSchool" list="pfSchoolList" maxlength="80" placeholder="Commence à écrire, ou choisis dans la liste" autocomplete="off">
+      <datalist id="pfSchoolList"></datalist>
+      <label class="small muted" for="pfYear">Ton année</label>
+      <select id="pfYear"></select>
+      <span class="small muted" id="pfMsg" role="status"></span>
     </div>
     <div class="card" id="remindCard">
       <h2>🔔 Rappel quotidien</h2>
@@ -1146,6 +1174,53 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
   // page de présentation : affichée à la première visite, puis depuis le menu
   function showIntro(on) { $("intro").hidden = !on; $("app").hidden = on; window.scrollTo(0, 0); }
   function startApp() { state.seenIntro = true; save(); showIntro(false); if (gated()) { show("account"); $("accEmail").focus(); } else route(); }
+
+  // ---------- Mes études (région, fac, promo) ----------
+  const REGIONS = ["Auvergne-Rhône-Alpes", "Bourgogne-Franche-Comté", "Bretagne", "Centre-Val de Loire", "Corse", "Grand Est", "Hauts-de-France", "Île-de-France", "Normandie", "Nouvelle-Aquitaine", "Occitanie", "Pays de la Loire", "Provence-Alpes-Côte d'Azur", "Outre-mer", "Hors de France"];
+  const STUDIES = ["Médecine", "PASS / L.AS", "Pharmacie", "Maïeutique (sage-femme)", "Odontologie (dentaire)", "Kinésithérapie", "Soins infirmiers (IFSI)", "Autre filière de santé", "Droit", "Économie / gestion", "Sciences / ingénierie", "Lettres / langues / sciences humaines", "BUT", "BTS", "Prépa", "École de commerce", "Lycée", "Autre"];
+  const HEALTH = ["Médecine", "PASS / L.AS", "Pharmacie", "Maïeutique (sage-femme)", "Odontologie (dentaire)"];
+  const MED_FACS = {
+    "Auvergne-Rhône-Alpes": ["Université Lyon 1 – Lyon Est", "Université Lyon 1 – Lyon Sud", "Université Grenoble Alpes", "Université Clermont Auvergne", "Université Jean Monnet Saint-Étienne"],
+    "Bourgogne-Franche-Comté": ["Université de Bourgogne (Dijon)", "Université de Franche-Comté (Besançon)"],
+    "Bretagne": ["Université de Rennes", "Université de Bretagne Occidentale (Brest)"],
+    "Centre-Val de Loire": ["Université de Tours"],
+    "Corse": ["Université de Corse"],
+    "Grand Est": ["Université de Strasbourg", "Université de Lorraine (Nancy)", "Université de Reims Champagne-Ardenne"],
+    "Hauts-de-France": ["Université de Lille", "Université Catholique de Lille", "Université de Picardie Jules Verne (Amiens)"],
+    "Île-de-France": ["Université Paris Cité", "Sorbonne Université", "Université Paris-Saclay", "Université Paris-Est Créteil", "Université Sorbonne Paris Nord", "Université de Versailles Saint-Quentin"],
+    "Normandie": ["Université de Rouen Normandie", "Université de Caen Normandie"],
+    "Nouvelle-Aquitaine": ["Université de Bordeaux", "Université de Poitiers", "Université de Limoges"],
+    "Occitanie": ["Université Toulouse III – Purpan", "Université Toulouse III – Rangueil", "Université de Montpellier (Montpellier-Nîmes)"],
+    "Pays de la Loire": ["Nantes Université", "Université d'Angers"],
+    "Provence-Alpes-Côte d'Azur": ["Aix-Marseille Université", "Université Côte d'Azur (Nice)"],
+    "Outre-mer": ["Université des Antilles", "Université de Guyane", "Université de La Réunion"]
+  };
+  const YEARS = ["1re année", "2e année", "3e année", "4e année", "5e année", "6e année", "Internat", "Autre"];
+  const optList = (arr, ph) => `<option value="">${ph}</option>` + arr.map(v => `<option>${esc(v)}</option>`).join("");
+  function schoolList(px) {
+    const r = $(px + "Region").value, st = $(px + "Studies").value;
+    const list = HEALTH.includes(st) || !st ? (r ? MED_FACS[r] || [] : Object.values(MED_FACS).flat()) : [];
+    $(px + "SchoolList").innerHTML = list.map(v => `<option value="${esc(v)}"></option>`).join("");
+  }
+  function fillStudy(px) {
+    const p = state.profile || {};
+    $(px + "Region").innerHTML = optList(REGIONS, "Choisis ta région");
+    $(px + "Studies").innerHTML = optList(STUDIES, "Choisis tes études");
+    $(px + "Year").innerHTML = optList(YEARS, "Choisis ton année");
+    $(px + "Region").value = p.region || ""; $(px + "Studies").value = p.studies || ""; $(px + "Year").value = p.year || ""; $(px + "School").value = p.school || "";
+    schoolList(px);
+  }
+  function readStudy(px) {
+    const p = { region: $(px + "Region").value, studies: $(px + "Studies").value, school: $(px + "School").value.trim().slice(0, 80), year: $(px + "Year").value };
+    return Object.values(p).some(Boolean) ? p : undefined;
+  }
+  ["sp", "pf"].forEach(px => {
+    $(px + "Region").onchange = $(px + "Studies").onchange = () => schoolList(px);
+  });
+  ["pfRegion", "pfStudies", "pfYear", "pfSchool"].forEach(id => $(id).addEventListener("change", () => {
+    const p = readStudy("pf"); if (p) state.profile = p; else delete state.profile;
+    save(); $("pfMsg").textContent = "Enregistré ✓";
+  }));
   // où aller : connexion d'abord, puis démarrage guidé pour un nouveau compte, sinon Aujourd'hui
   function route() {
     if (gated()) return showIntro(true); // pas connecté : on tombe d'abord sur la présentation
@@ -1162,16 +1237,16 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
   function openSetup() {
     $("setup").hidden = false; $("app").hidden = true; $("intro").hidden = true;
     $("setupDate").value = TODAY; $("setupDate").max = TODAY;
-    setupStep = 1; renderSetup(); window.scrollTo(0, 0);
+    setupStep = 1; fillStudy("sp"); renderSetup(); window.scrollTo(0, 0);
   }
   function renderSetup() {
     document.querySelectorAll(".setup-step").forEach(s => s.hidden = Number(s.dataset.step) !== setupStep);
-    $("setupStepTxt").textContent = `Étape ${setupStep} sur 4`;
-    $("setupBar").style.width = (setupStep * 25) + "%";
+    $("setupStepTxt").textContent = `Étape ${setupStep} sur 5`;
+    $("setupBar").style.width = (setupStep * 20) + "%";
     $("setupBack").hidden = setupStep === 1;
-    $("setupSkip").hidden = setupStep < 3;
-    $("setupNext").textContent = setupStep === 4 ? "C'est parti !" : "Suivant";
-    if (setupStep === 4) previewSetup();
+    $("setupSkip").hidden = setupStep !== 1 && setupStep < 4;
+    $("setupNext").textContent = setupStep === 5 ? "C'est parti !" : "Suivant";
+    if (setupStep === 5) previewSetup();
   }
   function previewSetup() {
     const js = state.jList && state.jList.length ? state.jList : J_DEFAUT;
@@ -1182,10 +1257,11 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
   $("setupDate").onchange = previewSetup;
   function finishSetup() { state.setupDone = true; save(); $("setup").hidden = true; $("app").hidden = false; show(state.subjects.length ? "today" : "subjects"); }
   $("setupBack").onclick = () => { setupStep = Math.max(1, setupStep - 1); renderSetup(); };
-  $("setupSkip").onclick = () => finishSetup();
+  $("setupSkip").onclick = () => { if (setupStep === 1) { setupStep = 2; renderSetup(); } else finishSetup(); };
   $("setupImport").onclick = () => { finishSetup(); show("import"); };
   $("setupNext").onclick = () => {
-    if (setupStep === 1) {
+    if (setupStep === 1) state.profile = readStudy("sp");
+    if (setupStep === 2) {
       const custom = document.querySelector('input[name="jmode"]:checked').value === "custom";
       if (custom) {
         const js = parseJs($("setupJs").value);
@@ -1194,8 +1270,8 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
       } else state.jList = J_DEFAUT.slice();
       $("setupJsMsg").textContent = "";
     }
-    if (setupStep === 2) { const n = Math.round(Number($("setupMax").value)); state.maxPerDay = n >= 1 && n <= 50 ? n : 6; }
-    if (setupStep === 3) {
+    if (setupStep === 3) { const n = Math.round(Number($("setupMax").value)); state.maxPerDay = n >= 1 && n <= 50 ? n : 6; }
+    if (setupStep === 4) {
       const name = $("setupSub").value.trim();
       if (!name) { $("setupSubMsg").textContent = "Écris le nom d'une matière, ou clique sur « Passer »."; return; }
       $("setupSubMsg").textContent = "";
@@ -1204,7 +1280,7 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
       if (!s) { s = { id: uid(), ue, name, color: subColor(state.subjects.length) }; state.subjects.push(s); }
       state.setupSubjectId = s.id;
     }
-    if (setupStep === 4) {
+    if (setupStep === 5) {
       const title = $("setupCh").value.trim();
       const sid = state.setupSubjectId;
       if (title && sid) state.chapters.push(newChapter(sid, title, $("setupDate").value || TODAY));
@@ -2362,6 +2438,7 @@ Réponds uniquement avec le texte du podcast.${ficheBit(ch)}`;
   $("calNext").onclick = () => { const [y, m] = calMonth.split("-").map(Number); calMonth = iso(new Date(y, m, 1)).slice(0, 7); renderCalendar(); };
 
   function renderSettings() {
+    if (!$("studyCard").contains(document.activeElement)) fillStudy("pf");
     if (document.activeElement !== $("maxInput")) $("maxInput").value = state.maxPerDay || 6;
     const c = $("jChips"); c.innerHTML = "";
     myJs().forEach(j => {
@@ -2960,7 +3037,7 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
   }
 
   // mise à jour automatique : si le site a changé depuis que ce navigateur l'a gardé en mémoire, on recharge la nouvelle version
-  const BUILD = "b-20261209-1000";
+  const BUILD = "b-20261209-1030";
   // nouvelle version en ligne ? On recharge tout seul : à l'ouverture, quand on revient sur l'appli, et toutes les 15 min
   let lastCheck = 0;
   async function checkUpdate() {
