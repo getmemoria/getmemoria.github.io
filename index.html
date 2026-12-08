@@ -72,6 +72,12 @@ h3 { font-family: var(--font-display); font-weight: 500; font-size: 1.05rem; mar
 .swatch { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--line); cursor: pointer; padding: 0; }
 .swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--fg); }
 header { position: relative; flex-wrap: nowrap; }
+.install-btn { display: inline-flex; align-items: center; gap: 6px; border: 0; background: var(--accent); color: var(--accent-ink); border-radius: 12px; padding: 9px 12px; cursor: pointer; font: 600 0.9rem var(--font-body); white-space: nowrap; box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 45%, transparent); }
+.install-btn:hover { filter: brightness(0.97); }
+.install-btn i { font-style: normal; }
+@media (max-width: 520px) { .install-btn .lg { display: none; } #installTop { padding: 9px 10px; } }
+@media (max-width: 360px) { #installTop span { display: none; } }
+@media (max-width: 340px) { #pageName { display: none; } }
 .menu-btn { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 12px; padding: 9px 12px; cursor: pointer; font: 600 0.9rem var(--font-body); }
 .menu-btn svg { display: block; }
 nav.menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; width: min(260px, 100%); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 6px; display: flex; flex-direction: column; gap: 2px; box-shadow: 0 12px 30px rgba(40, 30, 70, 0.14); }
@@ -225,7 +231,7 @@ textarea { resize: vertical; line-height: 1.6; }
 <!-- PAGE DE PRÉSENTATION -->
 <section class="intro" id="intro" hidden>
   <div class="intro-in">
-    <div class="intro-brand">Mémoria<span>.</span></div>
+    <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div class="intro-brand">Mémoria<span>.</span></div><button class="install-btn" id="installIntro" type="button" hidden>📲 <span>Installer l'appli</span></button></div>
     <h1 class="intro-title">Révise au bon moment,<br>retiens pour de bon.</h1>
     <p class="intro-lead">Mémoria organise tes révisions avec la <strong>méthode des J</strong> : tu revois chaque chapitre juste avant de l'oublier. Le site te dit chaque jour quoi réviser.</p>
     <div class="row"><button class="btn primary big" id="introStart">Commencer, c'est gratuit</button><button class="btn big" id="introLogin">J'ai déjà un compte</button></div>
@@ -318,9 +324,12 @@ textarea { resize: vertical; line-height: 1.6; }
 <div class="wrap" id="app">
   <header>
     <div class="brand"><h1>Mémoria<span>.</span></h1><span class="muted small" id="pageName">Aujourd'hui</span></div>
+    <span class="row" style="gap:8px;flex-wrap:nowrap">
+    <button class="install-btn" id="installTop" type="button" hidden aria-label="Installer l'appli Mémoria">📲 <span>Installer<i class="lg"> l'appli</i></span></button>
     <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mainMenu" aria-label="Ouvrir le menu">
       <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
     </button>
+    </span>
     <nav class="menu" id="mainMenu" hidden>
       <button class="item" id="tab-today">Aujourd'hui</button>
       <button class="item" id="tab-subjects">Matières</button>
@@ -524,6 +533,7 @@ textarea { resize: vertical; line-height: 1.6; }
 
   <!-- INSTALLER L'APPLI -->
   <section id="view-install" class="wrap" style="gap:16px;width:100%" hidden>
+    <div class="row" id="instBack" hidden><button class="btn" id="instBackBtn" type="button">← Retour à la présentation</button></div>
     <div class="card">
       <div class="row" style="gap:14px;align-items:center"><img src="icon-192.png" alt="" width="56" height="56" style="border-radius:14px"><div><h2>Mémoria sur ton écran</h2><span class="small muted">Comme une vraie appli : une icône, et Mémoria s'ouvre en plein écran.</span></div></div>
       <div class="alert good" id="instDone" hidden><span><strong>C'est déjà installé ✓</strong> Tu utilises Mémoria comme une appli.</span></div>
@@ -762,7 +772,7 @@ textarea { resize: vertical; line-height: 1.6; }
   // connexion obligatoire : sans compte, seule la page « Mon compte » est accessible
   const gated = () => !!(sb && !sbUser);
   function show(view) {
-    if (gated() && view !== "account") view = "account";
+    if (gated() && view !== "account" && view !== "install") view = "account";
     $("menuBtn").hidden = gated();
     current.view = view;
     ["today", "subjects", "subject", "fiche", "settings", "calendar", "account", "import", "pdfs", "install"].forEach(v => $("view-" + v).hidden = v !== view);
@@ -1832,7 +1842,16 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
   const isAndroid = /Android/.test(ua), isFirefox = /Firefox|FxiOS/.test(ua);
   window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if (current.view === "install") renderInstall(); });
   window.addEventListener("appinstalled", () => { installEvt = null; $("instMsg").textContent = "Mémoria est installée 🎉 Tu la trouves sur ton écran d'accueil ou ton bureau."; renderInstall(); });
+  // bouton bien visible en haut à droite (caché une fois l'appli installée)
+  function updateInstallTop() { const show = !isStandalone(); $("installTop").hidden = !show; $("installIntro").hidden = !show; }
+  $("installTop").onclick = $("installIntro").onclick = async () => {
+    if (installEvt) return $("instBtn").onclick();      // installation directe (Chrome, Edge, Android)
+    showIntro(false); show("install");
+  };
+  $("instBackBtn").onclick = () => showIntro(true);
   function renderInstall() {
+    updateInstallTop();
+    $("instBack").hidden = !gated();
     const done = isStandalone();
     $("instDone").hidden = !done;
     $("instAuto").hidden = done || !installEvt;
@@ -1854,6 +1873,7 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
     try { const { outcome } = await installEvt.userChoice; if (outcome !== "accepted") $("instMsg").textContent = "Pas de souci, tu pourras l'installer plus tard depuis le menu."; } catch (e) {}
     installEvt = null; renderInstall();
   };
+  updateInstallTop();
   if ("serviceWorker" in navigator && location.protocol === "https:") window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 
   // ---------- Mon compte : connexion et synchronisation ----------
@@ -2068,7 +2088,7 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
   }
 
   // mise à jour automatique : si le site a changé depuis que ce navigateur l'a gardé en mémoire, on recharge la nouvelle version
-  const BUILD = "b-20261208-2030";
+  const BUILD = "b-20261208-2130";
   (async () => {
     try {
       const r = await fetch(location.pathname + "?maj=" + Date.now(), { cache: "no-store" });
