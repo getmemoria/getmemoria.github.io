@@ -2594,7 +2594,7 @@ Réponds uniquement avec le texte du podcast.${ficheBit(ch)}`;
     const { start, end } = remindParts();
     const now = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
     const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Memoria//Rappel//FR", "CALSCALE:GREGORIAN", "BEGIN:VEVENT",
-      "UID:memoria-rappel-" + uid() + "@mgromil.github.io", "DTSTAMP:" + now, "DTSTART:" + start, "DTEND:" + end, "RRULE:FREQ=DAILY",
+      "UID:memoria-rappel-" + uid() + "@getmemoria.github.io", "DTSTAMP:" + now, "DTSTART:" + start, "DTEND:" + end, "RRULE:FREQ=DAILY",
       "SUMMARY:📚 Mes J du jour (Mémoria)", "DESCRIPTION:Tes révisions du jour t'attendent : " + SITE, "URL:" + SITE,
       "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Tes J du jour t'attendent sur Mémoria", "TRIGGER:PT0M", "END:VALARM",
       "END:VEVENT", "END:VCALENDAR"].join("\r\n");
