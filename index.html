@@ -93,6 +93,10 @@ nav.menu .menu-colors { display: flex; align-items: center; justify-content: spa
 .task.important { border-left-color: var(--late); }
 .qcm-runs { display: grid; gap: 4px; margin-top: 8px; }
 .qcm-runs:empty { display: none; }
+.bk-list { display: grid; gap: 8px; }
+.bk-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--th-bg, #f1f2f7); }
+.bk-row b { display: block; font-size: .92rem; }
+.bk-row .small { display: block; }
 .rate { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .rate .rb { border: 1.5px solid var(--line, #dde); background: #fff; border-radius: 999px; padding: 5px 11px; font: inherit; font-size: .85rem; cursor: pointer; color: inherit; }
 .rate .rb[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent, #fff); }
@@ -775,6 +779,12 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
       <p class="small" id="accCloudInfo" style="margin:0"></p>
       <div class="row"><button class="btn" id="accReload" type="button">🔄 Recharger depuis mon compte</button><button class="btn ghost" id="accLogout">Se déconnecter</button></div>
       <span class="small" id="accOutMsg" role="status"></span>
+    </div>
+    <div class="card" id="bkCard">
+      <h2>🛟 Sauvegardes</h2>
+      <p class="small muted" style="margin:0">Mémoria garde toute seule des copies de tes révisions : une par jour sur ton compte, et une sur cet appareil avant chaque changement important. Si quelque chose disparaît, tu peux revenir en arrière.</p>
+      <div class="bk-list" id="bkList"></div>
+      <span class="small" id="bkMsg" role="status"></span>
     </div>
     <p class="small muted" id="accOff" hidden>La connexion aux comptes n'est pas disponible pour l'instant. Vérifie ta connexion internet, puis recharge la page.</p>
   </section>
@@ -2685,7 +2695,7 @@ Réponds uniquement avec le texte du podcast.${ficheBit(ch)}`;
   $("okClear").onclick = () => {
     if ($("clearWord").value.trim() !== "EFFACER") return;
     state.chapters.forEach(c => { if (c.pdf) pdfDelete(c.pdf); });
-    resetClear(); state = { accent: state.accent, jList: state.jList, maxPerDay: state.maxPerDay, seenIntro: true, setupDone: true, ownerId: state.ownerId, cloudAt: state.cloudAt, allowEmpty: true, example: false, dataVersion: 7, subjects: [], chapters: [] }; lastSmooth = null; save(); show("subjects"); };
+    resetClear(); snapshot("avantZero"); state = { accent: state.accent, jList: state.jList, maxPerDay: state.maxPerDay, seenIntro: true, setupDone: true, ownerId: state.ownerId, cloudAt: state.cloudAt, allowEmpty: true, example: false, dataVersion: 7, subjects: [], chapters: [] }; lastSmooth = null; save(); show("subjects"); };
 
   // ---------- Importer (emploi du temps recopié par l'IA de l'étudiant) ----------
   const IMP_PROMPT = `Voici une photo de mon emploi du temps (ou de la liste de mes matières). Recopie-la pour mon site de révision, au format suivant, une ligne par cours, sans rien écrire d'autre :
@@ -2974,7 +2984,9 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
       try {
         const { data: row, error: e0 } = await sb.from("memoria_state").select("data,updated_at").eq("user_id", sbUser.id).maybeSingle();
         if (e0) { syncFail("lire", e0); if (!pushTimer) pushTimer = setTimeout(pushNow, 15000); return false; }
+        cloudBackup(row);
         if (row && hasData(row.data) && (!state.cloudAt || Date.parse(row.updated_at) > Date.parse(state.cloudAt) + 5)) {
+          snapshot("avantFusion");
           const keep = {}; LOCAL_ONLY.forEach(k => { if (k in state) keep[k] = state[k]; });
           state = { ...mergeStates(row.data, state), ...keep, seenIntro: true, setupDone: true };
           lastSmooth = null; localSave(); try { render(); } catch (e) {}
@@ -3008,8 +3020,67 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
     $("syncWarn").hidden = false;
   }
   function syncOk() { $("syncWarn").hidden = true; }
+
+  // ---------- Sauvegardes : rien ne doit jamais se perdre ----------
+  const BK_KEY = "memoria-backups", BK_MAX = 8;
+  const bkStats = d => { const ch = (d && d.chapters) || []; let q = 0, c = 0; ch.forEach(x => { q += (x.qcm || []).length; c += (x.cards || []).length; }); return { s: ((d && d.subjects) || []).length, ch: ch.length, q, c }; };
+  const bkSig = d => JSON.stringify(bkStats(d)) + ((d && d.chapters) || []).reduce((n, x) => n + (x.fiche || "").length + x.reviews.filter(r => r.done).length, 0);
+  function bkLocal() { try { return JSON.parse(localStorage.getItem(BK_KEY)) || []; } catch (e) { return []; } }
+  function snapshot(reason, data) {
+    data = data || state; if (!hasData(data)) return;
+    const d = { ...data }; LOCAL_ONLY.forEach(k => delete d[k]);
+    let list = bkLocal();
+    if (list.length && bkSig(list[0].data) === bkSig(d)) return; // rien de nouveau depuis la dernière copie
+    list.unshift({ at: new Date().toISOString(), reason, data: d });
+    list = list.slice(0, BK_MAX);
+    while (list.length) { try { localStorage.setItem(BK_KEY, JSON.stringify(list)); break; } catch (e) { list.pop(); } }
+  }
+  // une copie par jour sur le compte (la version du début de journée), gardée 14 jours
+  let bkCloudDay = null;
+  async function cloudBackup(row) {
+    if (!sb || !sbUser || !row || !hasData(row.data) || bkCloudDay === TODAY) return;
+    bkCloudDay = TODAY;
+    try {
+      const { error } = await sb.from("memoria_backups").upsert({ user_id: sbUser.id, day: TODAY, data: row.data }, { onConflict: "user_id,day", ignoreDuplicates: true });
+      if (!error) await sb.from("memoria_backups").delete().eq("user_id", sbUser.id).lt("day", addDays(TODAY, -14));
+    } catch (e) {}
+  }
+  const bkWhy = { jour: "copie à l'ouverture de Mémoria", avantCompte: "avant de récupérer ton compte", avantFusion: "avant une fusion avec un autre appareil", avantZero: "avant « Repartir de zéro »", avantRestaurer: "avant une restauration", compte: "copie du jour sur ton compte" };
+  async function renderBackups() {
+    const box = $("bkList"); if (!box) return;
+    const items = bkLocal().map(b => ({ ...b, where: "appareil" }));
+    if (sb && sbUser) {
+      try {
+        const { data, error } = await sb.from("memoria_backups").select("day,data").eq("user_id", sbUser.id).order("day", { ascending: false }).limit(14);
+        if (!error && data) data.forEach(r => items.push({ at: r.day + "T06:00:00", reason: "compte", data: r.data, where: "compte" }));
+      } catch (e) {}
+    }
+    items.sort((a, b) => b.at.localeCompare(a.at));
+    box.innerHTML = items.length ? "" : `<div class="small muted">Pas encore de sauvegarde : la première sera faite automatiquement.</div>`;
+    items.forEach(b => {
+      const st = bkStats(b.data), when = new Date(b.at);
+      const el = document.createElement("div"); el.className = "bk-row";
+      el.innerHTML = `<div style="min-width:0"><b>${b.where === "compte" ? when.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) : when.toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) + " à " + when.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</b><span class="small muted">${esc(bkWhy[b.reason] || "copie")} · ${st.s} matière${st.s > 1 ? "s" : ""}, ${st.ch} cours, ${st.q} QCM, ${st.c} flashcards</span></div><button class="btn small" type="button">Restaurer</button>`;
+      const btn = el.querySelector("button");
+      btn.onclick = () => {
+        if (btn.dataset.sure !== "1") { btn.dataset.sure = "1"; btn.textContent = "Sûr ? Restaurer"; btn.classList.add("primary"); setTimeout(() => { btn.dataset.sure = ""; btn.textContent = "Restaurer"; btn.classList.remove("primary"); }, 4000); return; }
+        restoreBackup(b.data);
+      };
+      box.appendChild(el);
+    });
+  }
+  function restoreBackup(data) {
+    snapshot("avantRestaurer");
+    const keep = {}; LOCAL_ONLY.forEach(k => { if (k in state) keep[k] = state[k]; });
+    state = { ...data, subjects: data.subjects || [], chapters: data.chapters || [], ...keep, seenIntro: true, setupDone: true, allowEmpty: true };
+    lastSmooth = null; save(); render();
+    $("bkMsg").textContent = "Version restaurée ✓ Tu peux revenir en arrière : la version d'avant est gardée juste au-dessus.";
+    renderBackups();
+  }
+  snapshot("jour");
   function useCloud(row) {
     const d = row.data || {};
+    if (hasData(state) && state.ownerId === (sbUser && sbUser.id)) snapshot("avantCompte");
     state = { ...d, subjects: Array.isArray(d.subjects) ? d.subjects : [], chapters: Array.isArray(d.chapters) ? d.chapters : [],
       seenIntro: true, setupDone: true, ownerId: sbUser.id, cloudAt: row.updated_at, dirty: false };
     localSave(); lastSmooth = null;
@@ -3059,6 +3130,7 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
         if (row && hasData(row.data)) {
           pendingCloud = null; $("accConflict").hidden = true;
           if (state.ownerId === sbUser.id && hasData(state)) { // on fusionne : rien de ce qui est sur cet appareil n'est perdu
+            snapshot("avantFusion");
             const keep = {}; LOCAL_ONLY.forEach(k => { if (k in state) keep[k] = state[k]; });
             state = { ...mergeStates(row.data, state), ...keep, seenIntro: true, setupDone: true, cloudAt: row.updated_at };
             lastSmooth = null; localSave(); render(); state.dirty = true; await pushNow();
@@ -3082,6 +3154,7 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
     $("accIn").hidden = !sbUser;
     $("accNewPass").hidden = !(sbUser && recovering);
     if (sbUser) $("accWho").textContent = sbUser.email || "";
+    if (current.view === "account") renderBackups();
     $("tab-account").textContent = sbUser ? "Mon compte ✓" : "Mon compte";
     $("tab-intro").hidden = !!sbUser; // la présentation ne sert plus une fois connecté
     $("footNote").textContent = sbUser ? "Tes révisions sont enregistrées sur ton compte : tu les retrouves sur tous tes appareils." : "Tes révisions sont gardées dans ce navigateur, sur cet appareil.";
@@ -3194,7 +3267,7 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
   }
 
   // mise à jour automatique : si le site a changé depuis que ce navigateur l'a gardé en mémoire, on recharge la nouvelle version
-  const BUILD = "b-20261209-1230";
+  const BUILD = "b-20261209-2300";
   // nouvelle version en ligne ? On recharge tout seul : à l'ouverture, quand on revient sur l'appli, et toutes les 15 min
   let lastCheck = 0;
   async function checkUpdate() {
