@@ -97,7 +97,8 @@ nav.menu .menu-colors { display: flex; align-items: center; justify-content: spa
 .bk-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--th-bg, #f1f2f7); }
 .bk-row b { display: block; font-size: .92rem; }
 .bk-row .small { display: block; }
-.alert.offline { background: var(--th-soft, #eef1ff); color: var(--th-ink, #2b3a8a); }
+#examCard h3, #timerCard h3, #homeCal h3 { font-weight: 700; font-size: 1.15rem; }
+.alert.info, .alert.offline { background: var(--th-soft, #eef1ff); color: var(--th-ink, #2b3a8a); }
 .modal-bg { position: fixed; inset: 0; background: rgba(20,24,40,.35); display: grid; place-items: center; z-index: 60; padding: 16px; }
 .modal-bg[hidden] { display: none; }
 .modal { width: min(520px, 100%); display: grid; gap: 12px; }
@@ -421,10 +422,10 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
   <div class="intro-in">
     <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div class="intro-brand">Mémoria<span>.</span></div><button class="install-btn" id="installIntro" type="button" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2" ry="2"/><path d="M12 18h.01"/></svg> <span>Installer l'appli</span></button></div>
     <h1 class="intro-title">Révise au bon moment,<br>retiens pour de bon.</h1>
-    <p class="intro-lead">Mémoria organise tes révisions avec la <strong>méthode des J</strong> : tu revois chaque chapitre juste avant de l'oublier. Le site te dit chaque jour quoi réviser.</p>
+    <p class="intro-lead">Mémoria organise tes révisions avec la <strong>méthode des J</strong> : tu revois chaque cours juste avant de l'oublier. Le site te dit chaque jour quoi réviser.</p>
     <div class="row"><button class="btn primary big" id="introStart">Commencer, c'est gratuit</button><button class="btn big" id="introLogin">J'ai déjà un compte</button></div>
 
-    <figure class="jline" aria-label="Exemple : un chapitre est révisé à J0, J3, J7, J14 et J30">
+    <figure class="jline" aria-label="Exemple : un cours est révisé à J0, J3, J7, J14 et J30">
       <div class="jrow">
         <div class="jdot"><b>J0</b><span>jour du cours</span></div>
         <div class="jdot"><b>J3</b><span>+3 jours</span></div>
@@ -437,8 +438,8 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
 
     <h2 class="intro-h2">Comment ça marche</h2>
     <ol class="steps">
-      <li><b>Ajoute tes matières</b><span>Rangées par UE si tu en as, avec les chapitres de chaque matière.</span></li>
-      <li><b>Ajoute un chapitre après le cours</b><span>Mémoria planifie tout seul ses révisions à J0, J3, J7, J14 et J30.</span></li>
+      <li><b>Ajoute tes matières</b><span>Rangées par UE si tu en as, avec les cours de chaque matière.</span></li>
+      <li><b>Ajoute chaque cours le jour où tu le vois</b><span>Mémoria planifie tout seul ses révisions à J0, J3, J7, J14 et J30.</span></li>
       <li><b>Ouvre Mémoria chaque jour</b><span>Tes J du jour s'affichent dès l'ouverture. Tu coches « Fait » et c'est tout.</span></li>
     </ol>
 
@@ -447,7 +448,7 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
       <div><b><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M8 13h.01"/><path d="M12 13h.01"/><path d="M16 13h.01"/><path d="M8 17h.01"/><path d="M12 17h.01"/><path d="M16 17h.01"/></svg> Calendrier</b><span>Toutes tes révisions du mois d'un coup d'œil.</span></div>
       <div><b><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18"/><path d="m19 8 3 8a5 5 0 0 1-6 0zV7"/><path d="M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1"/><path d="m5 8 3 8a5 5 0 0 1-6 0zV7"/><path d="M7 21h10"/></svg> Charge lissée</b><span>Tu fixes un maximum par jour, Mémoria répartit le surplus.</span></div>
       <div><b>⏩ Révision ratée</b><span>Décale-la en un clic, la suite se recale toute seule.</span></div>
-      <div><b><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/></svg> Fiches et flashcards</b><span>Ta fiche et tes cartes question/réponse dans chaque chapitre.</span></div>
+      <div><b><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/></svg> Fiches et flashcards</b><span>Ta fiche et tes cartes question/réponse dans chaque cours.</span></div>
       <div><b><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/></svg> Important</b><span>Marque les révisions urgentes, elles passent en haut.</span></div>
       <div><b><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9"/></svg> Sur tous tes appareils</b><span>Ton compte enregistre tout : commence sur l'ordi, continue sur ton téléphone.</span></div>
       <div><b><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/></svg> Import en une photo</b><span>Une photo de ton emploi du temps et tes matières sont rangées d'un coup.</span></div>
@@ -485,7 +486,7 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
 
     <div class="card setup-step" data-step="2" hidden>
       <h2>Quels J veux-tu utiliser ?</h2>
-      <p class="small muted" style="margin:0">Ce sont les jours où tu revois un chapitre après l'avoir vu en cours. J0 = le jour même.</p>
+      <p class="small muted" style="margin:0">Ce sont les jours où tu revois un cours après l'avoir vu en classe. J0 = le jour même.</p>
       <label class="opt"><input type="radio" name="jmode" value="default" checked> <span><b>Classique : J0, J3, J7, J14, J30</b><br><span class="small muted">Le plus utilisé, parfait pour commencer.</span></span></label>
       <label class="opt"><input type="radio" name="jmode" value="custom"> <span><b>Mes propres J</b><br><span class="small muted">Écris les nombres séparés par des virgules.</span></span></label>
       <input type="text" id="setupJs" placeholder="ex. 0, 1, 3, 7, 21, 45" disabled>
@@ -508,9 +509,9 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
     </div>
 
     <div class="card setup-step" data-step="5" hidden>
-      <h2>Ajoute ton premier chapitre</h2>
-      <p class="small muted" style="margin:0">Un chapitre = un cours ou une notion. Indique le jour où tu l'as vu en cours : Mémoria calcule ses dates de révision. Si c'était il y a plusieurs jours, les révisions déjà passées sont comptées comme faites.</p>
-      <input type="text" id="setupCh" placeholder="Chapitre (ex. Le cycle cardiaque)" maxlength="80">
+      <h2>Ajoute ton premier cours</h2>
+      <p class="small muted" style="margin:0">Un cours = un chapitre ou une notion. Indique le jour où tu l'as vu en cours : Mémoria calcule ses dates de révision. Si c'était il y a plusieurs jours, les révisions déjà passées sont comptées comme faites.</p>
+      <input type="text" id="setupCh" placeholder="Cours (ex. Le cycle cardiaque)" maxlength="80">
       <div class="row"><label for="setupDate" class="small muted">Vu en cours le :</label><input type="date" id="setupDate"></div>
       <span class="small muted" id="setupPreview"></span>
     </div>
@@ -610,10 +611,10 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
     <div class="alert" id="loadAlert" hidden></div>
     <div class="card" id="welcome" hidden>
       <h2>Bienvenue sur Mémoria 👋</h2>
-      <p style="margin:0">Mémoria planifie tes révisions avec la méthode des J : tu ajoutes un chapitre le jour où tu le vois en cours, et le site te dit quand le revoir (J0, J3, J7, J14, J30, ou tes propres J).</p>
+      <p style="margin:0">Mémoria planifie tes révisions avec la méthode des J : tu ajoutes un cours le jour où tu le vois en cours, et le site te dit quand le revoir (J0, J3, J7, J14, J30, ou tes propres J).</p>
       <ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px">
         <li>Ajoute tes matières (et leur UE si tu en as).</li>
-        <li>Dans chaque matière, ajoute tes chapitres.</li>
+        <li>Dans chaque matière, ajoute tes cours.</li>
         <li>Reviens ici chaque jour pour voir tes J du jour.</li>
       </ol>
       <div class="row"><button class="btn primary" id="welcomeGo">Ajouter ma première matière</button><button class="btn" id="welcomeImport">Importer mon emploi du temps</button></div>
@@ -626,7 +627,7 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
   <!-- MATIÈRES -->
   <section id="view-subjects" class="wrap" style="gap:16px" hidden>
     <div class="card">
-      <h2>Mes matières</h2>
+      <h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg> Mes matières</h2>
       <form class="row" id="addSubjectForm">
         <select id="newUeSel" aria-label="UE de la matière"></select>
         <input type="text" id="newUe" placeholder="Nom de la nouvelle UE (ex. UE21)" maxlength="40" hidden>
@@ -659,7 +660,7 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
         <span class="saved" id="ueSaved" hidden></span>
       </form>
       <form class="row" id="addChapterForm">
-        <input type="text" id="newChapter" placeholder="Nouveau chapitre ou notion" maxlength="80" required>
+        <input type="text" id="newChapter" placeholder="Nouveau cours ou notion" maxlength="80" required>
         <span class="row chapter-date"><label for="newChapterDate" class="small muted">vu le</label><input type="date" id="newChapterDate"></span>
         <button class="btn primary" type="submit">Ajouter</button>
       </form>
@@ -693,7 +694,7 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
   <!-- RÉGLAGES -->
   <section id="view-settings" class="wrap" style="gap:16px" hidden>
     <div class="card">
-      <h2>Palette de couleurs</h2>
+      <h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></svg> Palette de couleurs</h2>
       <p class="small muted" style="margin:0">Choisis l'ambiance de Mémoria. Tes matières prennent des nuances de la même palette.</p>
       <div class="pals" id="accentPicker" aria-label="Palette de couleurs"></div>
     </div>
@@ -720,8 +721,8 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
       <span class="small muted" id="badgeInfo" hidden>Bonus : avec l'appli installée, le nombre de J du jour s'affiche sur l'icône.</span>
     </div>
     <div class="card">
-      <h2>Mes J</h2>
-      <p class="small muted" style="margin:0">Choisis à quels jours tu révises un chapitre après l'avoir vu en cours. Ça s'applique aux chapitres que tu ajoutes ensuite.</p>
+      <h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg> Mes J</h2>
+      <p class="small muted" style="margin:0">Choisis à quels jours tu révises un cours après l'avoir vu en classe. Ça s'applique aux cours que tu ajoutes ensuite.</p>
       <div class="jchips" id="jChips"></div>
       <form class="row" id="addJForm">
         <label for="newJ" class="small muted">Ajouter un J :</label>
@@ -731,21 +732,20 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
       <div class="row"><button class="btn ghost" id="resetJ">Revenir à J0, J3, J7, J14, J30</button></div>
     </div>
     <div class="card">
-      <h2>Ma charge par jour</h2>
+      <h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg> Ma charge par jour</h2>
       <p class="small muted" style="margin:0">Au-delà de ce nombre de révisions dans une journée, Mémoria t'alerte et te propose de lisser.</p>
       <form class="row" id="maxForm">
         <label for="maxInput" class="small muted">Maximum par jour :</label>
         <input type="number" id="maxInput" min="1" max="50" step="1" required>
-        <button class="btn primary" type="submit">Enregistrer</button>
-        <span class="saved" id="maxSaved" hidden>Enregistré</span>
+        <span class="saved" id="maxSaved" hidden>Enregistré ✓</span>
       </form>
     </div>
     <div class="card">
-      <h2>Repartir de zéro</h2>
-      <p class="small muted" style="margin:0">Efface toutes tes matières, chapitres, fiches, révisions et PDF (aussi sur ton compte si tu es connecté). Tes réglages sont gardés.</p>
+      <h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg> Repartir de zéro</h2>
+      <p class="small muted" style="margin:0">Efface toutes tes matières, cours, fiches, révisions et PDF (aussi sur ton compte si tu es connecté). Tes réglages sont gardés.</p>
       <div class="row"><button class="btn ghost" id="clearAll">Tout effacer</button></div>
       <div class="banner" id="confirmClear" hidden>
-        <span><strong>Étape 1 sur 2.</strong> Tu vas effacer toutes tes matières, chapitres, fiches et révisions. Ça ne peut pas être annulé. Tu es sûr ?</span>
+        <span><strong>Étape 1 sur 2.</strong> Tu vas effacer toutes tes matières, cours, fiches et révisions. Ça ne peut pas être annulé. Tu es sûr ?</span>
         <span class="row"><button class="btn ghost" id="cancelClear">Non, garder</button><button class="btn" id="nextClear">Oui, continuer</button></span>
       </div>
       <div class="alert" id="confirmClear2" hidden>
@@ -785,7 +785,7 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
       <span class="small" id="accNewPassMsg" role="status"></span>
     </div>
     <div class="card" id="accIn" hidden>
-      <h2>Mon compte</h2>
+      <h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Mon compte</h2>
       <p style="margin:0">Connecté avec <strong id="accWho"></strong></p>
       <p class="small muted" id="accSync" style="margin:0" role="status"></p>
       <p class="small" id="accCloudInfo" style="margin:0"></p>
@@ -830,7 +830,7 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
   <!-- IMPORTER -->
   <section id="view-import" class="wrap" style="gap:16px;width:100%" hidden>
     <div class="card">
-      <h2>Importer mes cours</h2>
+      <h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg> Importer mes cours</h2>
       <p style="margin:0">Parce qu'on sait que tu as la flemme 😉</p>
       <p class="small muted" style="margin:0">Tu as une photo de ton emploi du temps ou de la liste de tes UE ? Une IA gratuite (Claude, ChatGPT…) peut la recopier pour toi, et Mémoria range tout.</p>
       <h3 style="margin:6px 0 0">1. Copie cette consigne</h3>
@@ -857,14 +857,14 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
   <!-- PLUSIEURS PDF -->
   <section id="view-pdfs" class="wrap" style="gap:16px;width:100%" hidden>
     <div class="card">
-      <h2>Ajouter des PDF d'un coup</h2>
+      <h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/></svg> Ajouter des PDF d'un coup</h2>
       <p class="small muted" style="margin:0">Sélectionne tous les PDF de tes cours en même temps. Mémoria range chacun dans le bon cours en comparant les noms, tu vérifies, et c'est envoyé sur ton compte.</p>
       <div class="row"><button class="btn primary" id="bulkPick" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/></svg> Choisir mes PDF</button><input type="file" id="bulkInput" accept="application/pdf,.pdf" multiple hidden></div>
       <span class="small muted">Astuce : dans la fenêtre, Cmd+A (Mac) ou Ctrl+A (PC) sélectionne tout le dossier. 20 Mo maximum par PDF.</span>
       <span class="small" id="bulkMsg" role="status"></span>
     </div>
     <div class="card" id="pdfAll">
-      <div class="row" style="justify-content:space-between"><h2>Tous mes PDF</h2><span class="small muted" id="pdfAllCount"></span></div>
+      <div class="row" style="justify-content:space-between"><h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2h-4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8"/><path d="M16.706 2.706A2.4 2.4 0 0 0 15 2v5a1 1 0 0 0 1 1h5a2.4 2.4 0 0 0-.706-1.706z"/><path d="M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1"/></svg> Tous mes PDF</h2><span class="small muted" id="pdfAllCount"></span></div>
       <div id="pdfAllList" class="pdf-all"></div>
     </div>
     <div class="card" id="bulkPreview" hidden>
@@ -913,10 +913,10 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
       <textarea id="ficheText" placeholder="Écris ici les points clés, formules, définitions…"></textarea>
       <div class="row" style="justify-content:space-between">
         <span class="saved" id="savedMsg" hidden>Enregistré</span>
-        <button class="btn ghost" id="deleteChapter">Supprimer ce chapitre</button>
+        <button class="btn ghost" id="deleteChapter">Supprimer ce cours</button>
       </div>
       <div class="banner" id="confirmDelete" hidden>
-        <span>Supprimer ce chapitre et sa fiche ?</span>
+        <span>Supprimer ce cours et sa fiche ?</span>
         <span class="row"><button class="btn ghost" id="cancelDelete">Annuler</button><button class="btn primary" id="okDelete">Supprimer</button></span>
       </div>
     </div>
@@ -1000,7 +1000,7 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
 
     <div class="card" id="cardsBox">
       <div class="row" style="justify-content:space-between">
-        <h2>Flashcards</h2>
+        <h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg> Flashcards</h2>
         <button class="btn primary" id="startQuiz">Réviser mes cartes</button>
       </div>
 
@@ -1457,7 +1457,7 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
       return;
     }
     if (late.length < 3) { c.hidden = true; return; }
-    c.className = "alert catch"; c.hidden = false;
+    c.className = "alert info catch"; c.hidden = false;
     const def = Math.min(7, Math.max(2, Math.ceil(late.length / Math.max(2, (state.maxPerDay || 6) - 1))));
     const sel = catchDays || def;
     const plan = catchPlan(sel), perDay = {};
@@ -1621,17 +1621,17 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
         ? `<span><strong>${lastSmooth.moved} révision${lastSmooth.moved > 1 ? "s" : ""} déplacée${lastSmooth.moved > 1 ? "s" : ""}</strong> sur les jours suivants (les grands J d'abord).</span>${stuckMsg}<div class="row"><button class="btn small" id="undoSmooth">Annuler</button></div>`
         : `<span>Rien à déplacer.</span>${stuckMsg}`;
       const u = $("undoSmooth"); if (u) u.onclick = () => { state.chapters = JSON.parse(lastSmooth.backup); lastSmooth = null; save(); render(); };
-    } else if (state.maxPerDay && (due.length > state.maxPerDay || over.length)) {
+    } else if (state.maxPerDay && ((due.length > state.maxPerDay && $("catchCard").hidden) || over.length)) {
       al.className = "alert"; al.hidden = false;
       let html = "";
-      if (due.length > state.maxPerDay) html += `<span><strong>Tu as ${due.length} révisions aujourd'hui</strong> pour un maximum de ${state.maxPerDay}.</span>`;
+      if (due.length > state.maxPerDay && $("catchCard").hidden) html += `<span><strong>Tu as ${due.length} révisions aujourd'hui</strong> pour un maximum de ${state.maxPerDay}.</span>`;
       if (over.length) html += `<span>Jours chargés à venir :</span><ul>${over.map(([d, n]) => `<li>${shortDay(d)} : ${n} révisions</li>`).join("")}</ul>`;
       html += `<div class="row"><button class="btn small primary" id="smoothBtn">Lisser mes révisions</button><span class="small">On étale les grands J (J14, J30…). Les J7 bougent d'un jour au plus, les J0 et J3 restent le jour prévu.</span></div>`;
       al.innerHTML = html;
       $("smoothBtn").onclick = smooth;
     } else al.hidden = true;
     const tl = $("todayList"); tl.innerHTML = "";
-    if (!due.length) tl.innerHTML = `<div class="card empty">Rien à réviser aujourd'hui. Profites-en, ou ajoute un nouveau chapitre dans « Mes matières ».</div>`;
+    if (!due.length) tl.innerHTML = `<div class="card empty">Rien à réviser aujourd'hui. Profites-en, ou ajoute un nouveau cours dans « Mes matières ».</div>`;
     due.forEach(([ch, r]) => tl.appendChild(taskEl(ch, r, true)));
     // faites aujourd'hui : on peut les décocher en cas d'erreur
     const doneToday = [];
@@ -1679,7 +1679,7 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
       const due = chs.filter(c => { const r = nextReview(c); return r && r.date <= TODAY; }).length;
       const b = document.createElement("button");
       b.className = "sub-card"; b.style.setProperty("--sub", s.color);
-      b.innerHTML = `<h3>${esc(s.name)}</h3>${byName && s.ue ? `<span class="small muted">${esc(s.ue)}</span>` : ""}<span class="small muted">${chs.length} chapitre${chs.length > 1 ? "s" : ""}</span>${due ? `<span class="pill">${due} à réviser aujourd'hui</span>` : ""}`;
+      b.innerHTML = `<h3>${esc(s.name)}</h3>${byName && s.ue ? `<span class="small muted">${esc(s.ue)}</span>` : ""}<span class="small muted">${chs.length} cours</span>${due ? `<span class="pill">${due} à réviser aujourd'hui</span>` : ""}`;
       b.onclick = () => { current.subjectId = s.id; show("subject"); };
       g.appendChild(b);
     });
@@ -1704,7 +1704,7 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
     $("newChapterDate").max = TODAY; if (!$("newChapterDate").value) $("newChapterDate").value = TODAY;
     const list = $("chapterList"); list.innerHTML = "";
     const chs = state.chapters.filter(c => c.subjectId === s.id);
-    if (!chs.length) list.innerHTML = `<div class="empty">Pas encore de chapitre. Ajoute ta première notion ci-dessus.</div>`;
+    if (!chs.length) list.innerHTML = `<div class="empty">Pas encore de cours. Ajoute ton premier cours ci-dessus.</div>`;
     chs.forEach(ch => {
       const d = document.createElement("div"); d.className = "chapter";
       d.innerHTML = `<div class="head"><h3>${esc(ch.title)}</h3><button class="btn">Ouvrir la fiche</button></div><div class="row">${jPills(ch)}</div>`;
@@ -1748,7 +1748,7 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
     const r = dueReview(ch); if (!r) return;
     r.done = true; r.doneOn = TODAY; r.important = false; save(); lastDone = { ch, r };
     const next = ch.reviews.filter(x => !x.done).sort((a, b) => a.date < b.date ? -1 : 1)[0];
-    $("ficheBravoText").textContent = `Bravo, J${r.j} faite ✓` + (next ? (next.date <= TODAY ? ` Il te reste J${next.j}.` : ` Prochaine révision : J${next.j}, ${pretty(next.date)}.`) : " Tu as fini toutes les révisions de ce chapitre 🎉");
+    $("ficheBravoText").textContent = `Bravo, J${r.j} faite ✓` + (next ? (next.date <= TODAY ? ` Il te reste J${next.j}.` : ` Prochaine révision : J${next.j}, ${pretty(next.date)}.`) : " Tu as fini toutes les révisions de ce cours 🎉");
     const fr = $("ficheRate"), paint = () => { fr.replaceChildren(rateEl(ch, r, () => { paint(); render(); clearTimeout($("ficheBravo")._t); })); };
     paint();
     $("ficheBravo").hidden = false; clearTimeout($("ficheBravo")._t); $("ficheBravo")._t = setTimeout(() => $("ficheBravo").hidden = true, 12000);
@@ -1831,7 +1831,7 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
     $("startQuiz").hidden = !cards.length;
     $("startQuiz").textContent = `Réviser mes cartes (${cards.length})`;
     const list = $("cardList"); list.innerHTML = "";
-    if (!cards.length) list.innerHTML = `<div class="muted small">Pas encore de carte pour ce chapitre. Écris-en une ci-dessous${aiReady ? " ou génère-les avec l'IA" : ""}.</div>`;
+    if (!cards.length) list.innerHTML = `<div class="muted small">Pas encore de carte pour ce cours. Écris-en une ci-dessous${aiReady ? " ou génère-les avec l'IA" : ""}.</div>`;
     cards.forEach(c => {
       const d = document.createElement("div"); d.className = "fcard";
       d.innerHTML = `<div class="q"></div><button class="x" aria-label="Supprimer la carte">✕</button><div class="a"></div>`;
@@ -2655,7 +2655,7 @@ Réponds uniquement avec le texte du podcast.${ficheBit(ch)}`;
     if (current.view === "account") renderAccount();
     if (current.view === "install") renderInstall();
     if (current.view === "pdfs") renderPdfAll();
-    $("jHint").textContent = "Quand tu ajoutes un chapitre, Mémoria planifie tes révisions à " + myJs().map(j => "J" + j).join(", ") + ". Tu peux changer tes J dans Réglages.";
+    $("jHint").textContent = "Quand tu ajoutes un cours, Mémoria planifie tes révisions à " + myJs().map(j => "J" + j).join(", ") + ". Tu peux changer tes J dans Réglages.";
   }
 
   // ---------- Actions ----------
@@ -2700,7 +2700,7 @@ Réponds uniquement avec le texte du podcast.${ficheBit(ch)}`;
     const heavy = state.maxPerDay ? ch.reviews.map(r => [r.date, itemsOn(r.date).length]).filter(([, n]) => n > state.maxPerDay) : [];
     const ca = $("chapterAlert");
     ca.hidden = !heavy.length;
-    if (heavy.length) ca.innerHTML = `<span><strong>Attention :</strong> avec ce chapitre, tu dépasses ton maximum de ${state.maxPerDay} révisions le ${heavy.map(([d, n]) => `${shortDay(d)} (${n})`).join(", ")}. Va dans « Aujourd'hui » pour lisser.</span>`;
+    if (heavy.length) ca.innerHTML = `<span><strong>Attention :</strong> avec ce cours, tu dépasses ton maximum de ${state.maxPerDay} révisions le ${heavy.map(([d, n]) => `${shortDay(d)} (${n})`).join(", ")}. Va dans « Aujourd'hui » pour lisser.</span>`;
   };
   let saveTimer;
   // la fiche prend juste la place de son texte (petite si elle est vide, s'agrandit quand on écrit)
@@ -2729,7 +2729,8 @@ Réponds uniquement avec le texte du podcast.${ficheBit(ch)}`;
   };
   function setMax(v) { const n = Math.round(Number(v)); if (n >= 1 && n <= 50) { state.maxPerDay = n; lastSmooth = null; save(); render(); return true; } return false; }
   $("maxSetupForm").onsubmit = e => { e.preventDefault(); setMax($("maxSetupInput").value); };
-  $("maxForm").onsubmit = e => { e.preventDefault(); if (setMax($("maxInput").value)) { $("maxSaved").hidden = false; setTimeout(() => $("maxSaved").hidden = true, 1200); } };
+  $("maxForm").onsubmit = e => { e.preventDefault(); if (setMax($("maxInput").value)) { $("maxSaved").hidden = false; setTimeout(() => $("maxSaved").hidden = true, 1500); } };
+  $("maxInput").onchange = () => $("maxForm").requestSubmit();
   $("resetJ").onclick = () => { state.jList = J_DEFAUT.slice(); save(); render(); };
   // repartir de zéro : 2 validations + le mot EFFACER à taper
   function resetClear() { $("confirmClear").hidden = true; $("confirmClear2").hidden = true; $("clearWord").value = ""; $("okClear").disabled = true; }
@@ -3373,7 +3374,7 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
   $("errReport").onclick = () => { $("errToast").hidden = true; openReport(); };
   $("errClose").onclick = () => $("errToast").hidden = true;
   // mise à jour automatique : si le site a changé depuis que ce navigateur l'a gardé en mémoire, on recharge la nouvelle version
-  const BUILD = "b-20261210-0030";
+  const BUILD = "b-20261210-0100";
   // nouvelle version en ligne ? On recharge tout seul : à l'ouverture, quand on revient sur l'appli, et toutes les 15 min
   let lastCheck = 0;
   async function checkUpdate() {
