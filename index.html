@@ -108,6 +108,13 @@ nav.menu .menu-colors { display: flex; align-items: center; justify-content: spa
 .toast .btn { background: rgba(255,255,255,.12); color: #fff; border-color: transparent; }
 .ico { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.2em; flex: none; }
 .stat .ic .ico { width: 20px; height: 20px; }
+.mascot { display: block; width: 100%; height: auto; }
+.intro-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.intro-top .mascot-slot { width: min(320px, 70vw); }
+.welcome-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.welcome-top .mascot-slot { width: 230px; }
+.mascot-empty { display: flex; align-items: center; gap: 16px; text-align: left; }
+.mascot-empty .mascot { width: 110px; flex: none; }
 .rate { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .rate .rb { border: 1.5px solid var(--line, #dde); background: #fff; border-radius: 999px; padding: 5px 11px; font: inherit; font-size: .85rem; cursor: pointer; color: inherit; }
 .rate .rb[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent, #fff); }
@@ -418,10 +425,38 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
 
 <div id="loading" class="small" style="text-align:center;padding:40vh 16px 0;color:#888">Chargement…</div>
 <!-- PAGE DE PRÉSENTATION -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="m-base" viewBox="0 0 260 245">
+  <path d="M70 70 C30 58 18 92 26 120 C32 142 52 150 70 138 Z" fill="#fff" stroke="#1f2a44" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M64 84 C42 80 36 102 41 118 C45 130 56 133 64 126 Z" fill="#e7ecf3"/>
+  <path d="M190 70 C230 58 242 92 234 120 C228 142 208 150 190 138 Z" fill="#fff" stroke="#1f2a44" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M196 84 C218 80 224 102 219 118 C215 130 204 133 196 126 Z" fill="#e7ecf3"/>
+  <path d="M96 168 C92 196 94 214 104 222 L156 222 C166 214 168 196 164 168 Z" fill="#fff" stroke="#1f2a44" stroke-width="4.5" stroke-linejoin="round"/>
+  <rect x="112" y="176" width="36" height="34" rx="9" style="fill:var(--accent)" stroke="#1f2a44" stroke-width="3.5"/>
+  <path d="M120 202 v-16 l10 10 l10 -10 v16" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M100 222 h24 v8 a5 5 0 0 1 -5 5 h-14 a5 5 0 0 1 -5 -5 z" style="fill:var(--accent)" stroke="#1f2a44" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M136 222 h24 v8 a5 5 0 0 1 -5 5 h-14 a5 5 0 0 1 -5 -5 z" style="fill:var(--accent)" stroke="#1f2a44" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M66 96 C66 52 98 34 130 34 C162 34 194 52 194 96 C194 138 166 160 130 160 C94 160 66 138 66 96 Z" fill="#fff" stroke="#1f2a44" stroke-width="4.5"/>
+  <path d="M180 74 C190 94 188 128 168 148 C182 134 192 112 186 86 Z" fill="#e7ecf3"/>
+  <path d="M112 38 C116 26 128 22 134 30 C138 22 150 24 150 36" style="fill:var(--accent)" stroke="#1f2a44" stroke-width="3.5" stroke-linejoin="round"/>
+  <ellipse cx="130" cy="240" rx="56" ry="5" fill="#1f2a44"/>
+</symbol>
+<symbol id="m-trunk" viewBox="0 0 260 245">
+  <path d="M122 112 C120 134 124 152 138 156 C148 158 154 150 150 142" fill="#fff" stroke="#1f2a44" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M130 118 C130 138 134 148 142 150" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+  <path d="M126 128 h8 M127 138 h8" stroke="#c9d2de" stroke-width="2.5" stroke-linecap="round"/>
+  <ellipse cx="90" cy="120" rx="8" ry="4.5" style="fill:var(--th-soft,#dbe4ff)"/><ellipse cx="170" cy="120" rx="8" ry="4.5" style="fill:var(--th-soft,#dbe4ff)"/>
+</symbol>
+<symbol id="m-eyes" viewBox="0 0 260 245">
+  <circle cx="106" cy="92" r="20" fill="#fff" stroke="#1f2a44" stroke-width="4.5"/><circle cx="154" cy="92" r="20" fill="#fff" stroke="#1f2a44" stroke-width="4.5"/>
+  <ellipse cx="102" cy="95" rx="9" ry="11" fill="#1f2a44"/><ellipse cx="150" cy="95" rx="9" ry="11" fill="#1f2a44"/>
+  <circle cx="99" cy="90" r="3.2" fill="#fff"/><circle cx="147" cy="90" r="3.2" fill="#fff"/>
+</symbol>
+</defs></svg>
 <section class="intro" id="intro" hidden>
   <div class="intro-in">
     <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div class="intro-brand">Mémoria<span>.</span></div><button class="install-btn" id="installIntro" type="button" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2" ry="2"/><path d="M12 18h.01"/></svg> <span>Installer l'appli</span></button></div>
-    <h1 class="intro-title">Révise au bon moment,<br>retiens pour de bon.</h1>
+    <div class="intro-top"><h1 class="intro-title">Révise au bon moment,<br>retiens pour de bon.</h1><div class="mascot-slot" data-mascot="hello" data-say="ON RÉVISE ?"></div></div>
     <p class="intro-lead">Mémoria organise tes révisions avec la <strong>méthode des J</strong> : tu revois chaque cours juste avant de l'oublier. Le site te dit chaque jour quoi réviser.</p>
     <div class="row"><button class="btn primary big" id="introStart">Commencer, c'est gratuit</button><button class="btn big" id="introLogin">J'ai déjà un compte</button></div>
 
@@ -610,7 +645,7 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
     <div class="alert catch" id="catchCard" hidden></div>
     <div class="alert" id="loadAlert" hidden></div>
     <div class="card" id="welcome" hidden>
-      <h2>Bienvenue sur Mémoria 👋</h2>
+      <div class="welcome-top"><div class="mascot-slot" data-mascot="hello" data-say="SALUT !"></div><h2>Bienvenue sur Mémoria</h2></div>
       <p style="margin:0">Mémoria planifie tes révisions avec la méthode des J : tu ajoutes un cours le jour où tu le vois en cours, et le site te dit quand le revoir (J0, J3, J7, J14, J30, ou tes propres J).</p>
       <ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px">
         <li>Ajoute tes matières (et leur UE si tu en as).</li>
@@ -1383,6 +1418,25 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
     clearTimeout($("toast")._t); $("toast").hidden = true; toastDone = null;
     if (toastUndo) { const f = toastUndo; toastUndo = null; f(); }
   };
+
+  // ---------- La mascotte : l'éléphant de Mémoria (il prend la couleur de ta palette) ----------
+  function mascot(pose, say) {
+    const N = "#1f2a44";
+    let extra = "";
+    if (pose === "hello") extra = `<use href="#m-eyes"/><use href="#m-trunk"/>
+      <path d="M98 176 C80 170 66 150 70 134" fill="none" stroke="${N}" stroke-width="15" stroke-linecap="round"/><path d="M98 176 C80 170 66 150 70 134" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="70" cy="130" r="9" fill="#fff" stroke="${N}" stroke-width="4"/><path d="M54 118 l-8 -6 M58 108 l-4 -9" stroke="${N}" stroke-width="3" stroke-linecap="round"/>`;
+    if (pose === "happy") extra = `<path d="M90 94 q16 -14 32 0 M138 94 q16 -14 32 0" fill="none" stroke="${N}" stroke-width="5" stroke-linecap="round"/><use href="#m-trunk"/>
+      <path d="M112 132 q18 14 36 0" fill="none" stroke="${N}" stroke-width="4" stroke-linecap="round"/>
+      <path d="M24 40 l8 6 M236 40 l-8 6 M40 20 l4 9 M220 20 l-4 9" style="stroke:var(--accent)" stroke-width="4" stroke-linecap="round"/><circle cx="48" cy="56" r="4" fill="#ffd43b"/><circle cx="212" cy="58" r="4" fill="#ffd43b"/>`;
+    if (pose === "rest") extra = `<path d="M90 96 q16 8 32 0 M138 96 q16 8 32 0" fill="none" stroke="${N}" stroke-width="5" stroke-linecap="round"/><use href="#m-trunk"/>
+      <text x="196" y="52" font-family="ui-monospace,Menlo,monospace" font-size="22" font-weight="700" style="fill:var(--accent)">z</text><text x="212" y="34" font-family="ui-monospace,Menlo,monospace" font-size="16" font-weight="700" style="fill:var(--accent)">z</text>`;
+    const w = say ? 420 : 260;
+    const bubble = say ? `<path d="M226 92 h150 a12 12 0 0 1 12 12 v22 a12 12 0 0 1 -12 12 h-140 l-14 10 v-10 a12 12 0 0 1 -8 -11 v-23 a12 12 0 0 1 12 -12 z" fill="${N}"/>
+      <text x="306" y="121" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="15" letter-spacing="1.5" font-weight="700" style="fill:var(--accent-soft-on-dark,#9fb4ff)">${esc(say)}</text>` : "";
+    return `<svg class="mascot${say ? " says" : ""}" viewBox="0 0 ${w} 245" role="img" aria-label="L'éléphant de Mémoria"><use href="#m-base" width="260" height="245"/>${extra.replace(/<use href="#(m-[a-z]+)"\/>/g, '<use href="#$1" width="260" height="245"/>')}${bubble}</svg>`;
+  }
+  document.querySelectorAll(".mascot-slot").forEach(el => el.innerHTML = mascot(el.dataset.mascot, el.dataset.say));
   // ---------- Facile / Moyen / Dur : le J suivant s'adapte ----------
   // icônes (Lucide, licence ISC) : un seul style de traits fins partout
   const ICO = { file: `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>`, smile: `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 10V9"/><path d="M16.472 15a6 6 0 0 1-8.943 0"/><path d="M9 10V9"/><circle cx="12" cy="12" r="10"/></svg>`, meh: `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 10V9"/><path d="M8 16h8"/><path d="M9 10V9"/><circle cx="12" cy="12" r="10"/></svg>`, frown: `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 10V9"/><path d="M9 10V9"/><path d="M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="12" r="10"/></svg>` };
@@ -1631,7 +1685,10 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
       $("smoothBtn").onclick = smooth;
     } else al.hidden = true;
     const tl = $("todayList"); tl.innerHTML = "";
-    if (!due.length) tl.innerHTML = `<div class="card empty">Rien à réviser aujourd'hui. Profites-en, ou ajoute un nouveau cours dans « Mes matières ».</div>`;
+    if (!due.length) {
+      const doneSome = state.chapters.some(ch => ch.reviews.some(r => r.done && r.doneOn === TODAY));
+      tl.innerHTML = `<div class="card empty mascot-empty">${mascot(doneSome ? "happy" : "rest")}<div><strong>${doneSome ? "Bravo, tout est fait pour aujourd'hui !" : "Rien à réviser aujourd'hui."}</strong><br><span class="muted">${doneSome ? "Ton cerveau te remercie. Reviens demain pour la suite." : "Profites-en pour te reposer, ou ajoute un nouveau cours dans « Mes matières »."}</span></div></div>`;
+    }
     due.forEach(([ch, r]) => tl.appendChild(taskEl(ch, r, true)));
     // faites aujourd'hui : on peut les décocher en cas d'erreur
     const doneToday = [];
@@ -3374,7 +3431,7 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
   $("errReport").onclick = () => { $("errToast").hidden = true; openReport(); };
   $("errClose").onclick = () => $("errToast").hidden = true;
   // mise à jour automatique : si le site a changé depuis que ce navigateur l'a gardé en mémoire, on recharge la nouvelle version
-  const BUILD = "b-20261210-0100";
+  const BUILD = "b-20261210-0130";
   // nouvelle version en ligne ? On recharge tout seul : à l'ouverture, quand on revient sur l'appli, et toutes les 15 min
   let lastCheck = 0;
   async function checkUpdate() {
