@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#3b5bdb">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -424,6 +425,7 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
   .side { position: fixed; z-index: 15; top: 16px; bottom: 16px; left: 16px; width: 250px; flex-direction: column; gap: 12px; padding: 24px 0 14px 14px; background: var(--side); color: var(--side-fg); border-radius: 28px; box-shadow: 0 10px 30px color-mix(in srgb, var(--side) 35%, transparent); overflow: hidden; }
   .side-brand { font-family: var(--font-display); font-weight: 700; font-size: 1.55rem; letter-spacing: -0.02em; padding: 0 22px 4px 12px; }
   .side-brand span { color: var(--dot); }
+  .logo-img { width: 1.2em; height: 1.2em; border-radius: 24%; vertical-align: -0.2em; margin-right: .38em; box-shadow: 0 0 0 1px rgba(255,255,255,.22), 0 2px 6px rgba(20,30,60,.18); }
   .side-nav { display: flex; flex-direction: column; gap: 2px; }
   .side-item { display: flex; align-items: center; gap: 12px; border: 0; background: transparent; color: var(--side-fg); font: 600 0.95rem var(--font-body); padding: 11px 14px; border-radius: 14px 0 0 14px; cursor: pointer; text-align: left; position: relative; }
   .side-item:hover { background: color-mix(in srgb, var(--side-fg) 10%, transparent); color: var(--side-fg); }
@@ -455,7 +457,7 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
 <!-- PAGE DE PRÉSENTATION -->
 <section class="intro" id="intro" hidden>
   <div class="intro-in">
-    <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div class="intro-brand">Mémoria<span>.</span></div><button class="install-btn" id="installIntro" type="button" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2" ry="2"/><path d="M12 18h.01"/></svg> <span>Installer l'appli</span></button></div>
+    <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div class="intro-brand"><img class="logo-img" src="icon-192.png" alt="" width="40" height="40">Mémoria<span>.</span></div><button class="install-btn" id="installIntro" type="button" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2" ry="2"/><path d="M12 18h.01"/></svg> <span>Installer l'appli</span></button></div>
     <div class="intro-top"><h1 class="intro-title">Révise au bon moment,<br>retiens pour de bon.</h1><div class="mascot-slot" data-mascot="hello" data-say="On révise ?"></div></div>
     <p class="intro-lead">Mémoria organise tes révisions avec la <strong>méthode des J</strong> : tu revois chaque cours juste avant de l'oublier. Le site te dit chaque jour quoi réviser.</p>
     <div class="row"><button class="btn primary big" id="introStart">Commencer, c'est gratuit</button><button class="btn big" id="introLogin">J'ai déjà un compte</button></div>
@@ -502,7 +504,7 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
 <!-- DÉMARRAGE GUIDÉ -->
 <section class="setup" id="setup" hidden>
   <div class="setup-in">
-    <div class="intro-brand">Mémoria<span>.</span></div>
+    <div class="intro-brand"><img class="logo-img" src="icon-192.png" alt="" width="40" height="40">Mémoria<span>.</span></div>
     <div class="setup-prog"><span id="setupStepTxt">Étape 1 sur 5</span><div class="bar"><i id="setupBar"></i></div></div>
 
     <div class="card setup-step" data-step="1">
@@ -561,7 +563,7 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
 
 <div class="wrap" id="app">
   <header>
-    <div class="brand"><h1>Mémoria<span>.</span></h1><span class="muted small" id="pageName">Aujourd'hui</span></div>
+    <div class="brand"><h1><img class="logo-img" src="icon-192.png" alt="" width="40" height="40">Mémoria<span>.</span></h1><span class="muted small" id="pageName">Aujourd'hui</span></div>
     <span class="row" style="gap:8px;flex-wrap:nowrap">
     <button class="timer-pill" id="timerPill" type="button" hidden aria-label="Minuteur en cours"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg> <span id="timerPillT">25:00</span></button>
     <button class="install-btn" id="installTop" type="button" hidden aria-label="Installer l'appli Mémoria"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2" ry="2"/><path d="M12 18h.01"/></svg> <span>Installer<i class="lg"> l'appli</i></span></button>
@@ -1079,7 +1081,7 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
 
 <!-- Barre latérale (ordinateur) : navigation + accès direct aux matières -->
 <aside class="side" id="side" aria-label="Navigation">
-  <div class="side-brand">Mémoria<span>.</span></div>
+  <div class="side-brand"><img class="logo-img" src="icon-192.png" alt="" width="40" height="40">Mémoria<span>.</span></div>
   <nav class="side-nav">
       <button class="side-item" type="button" data-go="today"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Aujourd'hui</span></button>
   </nav>
@@ -3446,7 +3448,7 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
   $("errReport").onclick = () => { $("errToast").hidden = true; openReport(); };
   $("errClose").onclick = () => $("errToast").hidden = true;
   // mise à jour automatique : si le site a changé depuis que ce navigateur l'a gardé en mémoire, on recharge la nouvelle version
-  const BUILD = "b-20261210-0230";
+  const BUILD = "b-20261210-0300";
   // nouvelle version en ligne ? On recharge tout seul : à l'ouverture, quand on revient sur l'appli, et toutes les 15 min
   let lastCheck = 0;
   async function checkUpdate() {
