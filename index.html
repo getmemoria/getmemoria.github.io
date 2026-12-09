@@ -97,6 +97,13 @@ nav.menu .menu-colors { display: flex; align-items: center; justify-content: spa
 .bk-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--th-bg, #f1f2f7); }
 .bk-row b { display: block; font-size: .92rem; }
 .bk-row .small { display: block; }
+.alert.offline { background: var(--th-soft, #eef1ff); color: var(--th-ink, #2b3a8a); }
+.modal-bg { position: fixed; inset: 0; background: rgba(20,24,40,.35); display: grid; place-items: center; z-index: 60; padding: 16px; }
+.modal-bg[hidden] { display: none; }
+.modal { width: min(520px, 100%); display: grid; gap: 12px; }
+.toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 70; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center; background: #22263a; color: #fff; padding: 10px 14px; border-radius: 16px; box-shadow: 0 8px 30px rgba(0,0,0,.2); width: max-content; max-width: calc(100% - 24px); font-size: .92rem; }
+.toast[hidden] { display: none; }
+.toast .btn { background: rgba(255,255,255,.12); color: #fff; border-color: transparent; }
 .rate { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .rate .rb { border: 1.5px solid var(--line, #dde); background: #fff; border-radius: 999px; padding: 5px 11px; font: inherit; font-size: .85rem; cursor: pointer; color: inherit; }
 .rate .rb[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent, #fff); }
@@ -532,11 +539,13 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
       <button class="item" id="tab-calendar" hidden>Calendrier</button>
       <button class="item" id="tab-settings">Réglages</button>
       <button class="item" id="tab-account">Mon compte</button>
+      <button class="item" id="tab-report">Signaler un problème</button>
       <button class="item" id="tab-install">📲 Installer l'appli</button>
       <button class="item" id="tab-intro">Présentation</button>
     </nav>
   </header>
   <div class="alert" id="syncWarn" hidden></div>
+  <div class="alert offline" id="offWarn" hidden><span><strong>📡 Pas de réseau pour l'instant.</strong> Pas d'inquiétude : tu peux réviser normalement. Tout est gardé sur cet appareil et sera envoyé sur ton compte dès que le réseau revient.</span></div>
 
 
 
@@ -1047,6 +1056,7 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
       <button class="side-item low" type="button" data-go="pdfs"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg><span>Mes PDF</span></button>
       <button class="side-item low" type="button" data-go="settings"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Réglages</span></button>
       <button class="side-item low" type="button" data-go="account"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Mon compte</span></button>
+      <button class="side-item low" type="button" id="sideReport"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v4M12 14h.01"/></svg><span>Signaler un problème</span></button>
   </nav>
 </aside>
 
@@ -1063,6 +1073,17 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
   <div class="viewer-pages" id="viewerPages"></div>
 </div>
 
+<div class="modal-bg" id="reportBg" hidden>
+  <div class="card modal" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+    <h2 id="reportTitle">💬 Signaler un problème</h2>
+    <p class="small muted" style="margin:0">Quelque chose ne marche pas, a disparu, ou tu as une idée ? Explique en quelques mots : le message arrive directement à l'équipe Mémoria.</p>
+    <textarea id="reportText" rows="5" maxlength="2000" placeholder="Ex. : j'ai ajouté des QCM sur mon téléphone mais je ne les vois pas sur mon ordi."></textarea>
+    <label class="small muted" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="reportTech" checked> <span>Joindre les infos techniques (appareil, page, état de la synchro, dernière erreur). Aucune de tes révisions n'est envoyée.</span></label>
+    <div class="row"><button class="btn primary" id="reportSend" type="button">Envoyer</button><button class="btn ghost" id="reportClose" type="button">Fermer</button></div>
+    <span class="small" id="reportMsg" role="status"></span>
+  </div>
+</div>
+<div class="toast" id="errToast" hidden><span>😕 Oups, quelque chose a coincé. Tes révisions sont gardées.</span><span class="row" style="flex-wrap:nowrap"><button class="btn small" id="errReload" type="button">Recharger</button><button class="btn small ghost" id="errReport" type="button">Signaler</button><button class="btn small ghost" id="errClose" type="button" aria-label="Fermer">✕</button></span></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
 <script>
 (function () {
@@ -3016,8 +3037,12 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
     const detail = [err && err.code, err && err.message].filter(Boolean).join(" · ") || "erreur inconnue";
     const offline = typeof navigator !== "undefined" && navigator.onLine === false;
     setSync("⚠️ Impossible d'" + what + " tes données en ligne : " + detail);
-    $("syncWarn").innerHTML = `<span><strong>⚠️ Tes changements ne sont pas encore enregistrés sur ton compte.</strong> ${offline ? "Tu n'as pas de réseau : Mémoria réessaiera toute seule." : "Ne te déconnecte pas pour l'instant. Mémoria réessaie toute seule."}</span><span class="small">Détail : ${esc(detail)}</span>`;
+    lastErr = "synchro : " + detail;
+    if (offline) { netState(); return; } // pas de réseau : le bandeau bleu rassurant suffit
+    $("syncWarn").innerHTML = `<span><strong>⚠️ Tes changements ne sont pas encore enregistrés sur ton compte.</strong> Rien n'est perdu : ils sont gardés sur cet appareil et Mémoria réessaie toute seule. Ne te déconnecte pas pour l'instant.</span><span class="small">Détail : ${esc(detail)}</span><div class="row"><button class="btn small" type="button" id="syncRetry">Réessayer maintenant</button><button class="btn small ghost" type="button" id="syncReport">Signaler le problème</button></div>`;
     $("syncWarn").hidden = false;
+    $("syncRetry").onclick = () => { $("syncRetry").disabled = true; (state.dirty ? pushNow() : pullCloud()).finally(() => { const b = $("syncRetry"); if (b) b.disabled = false; }); };
+    $("syncReport").onclick = () => openReport();
   }
   function syncOk() { $("syncWarn").hidden = true; }
 
@@ -3266,8 +3291,64 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
     window.addEventListener("pagehide", () => { if (state.dirty) pushNow(); });
   }
 
+
+  // ---------- Pas de réseau : on rassure, et on renvoie tout dès que ça revient ----------
+  function netState() {
+    const off = navigator.onLine === false;
+    $("offWarn").hidden = !off;
+    if (off) $("syncWarn").hidden = true;
+  }
+  window.addEventListener("offline", netState);
+  window.addEventListener("online", () => { netState(); if (state.dirty) pushNow(); else pullCloud(); });
+  netState();
+  // ---------- Signaler un problème ----------
+  let lastErr = "";
+  function openReport(prefill) {
+    $("reportBg").hidden = false; $("reportMsg").textContent = ""; $("reportSend").disabled = false;
+    if (prefill && !$("reportText").value) $("reportText").value = prefill;
+    setTimeout(() => $("reportText").focus(), 50);
+  }
+  function closeReport() { $("reportBg").hidden = true; }
+  function techInfo() {
+    return { build: BUILD, page: current.view, ua: navigator.userAgent, app: matchMedia("(display-mode: standalone)").matches, online: navigator.onLine,
+      sync: $("accSync").textContent, warn: $("syncWarn").hidden ? "" : $("syncWarn").textContent.slice(0, 300), err: lastErr.slice(0, 500),
+      stats: bkStats(state), when: new Date().toString() };
+  }
+  $("tab-report").onclick = () => openReport();
+  $("sideReport").onclick = () => openReport();
+  $("reportClose").onclick = closeReport;
+  $("reportBg").onclick = e => { if (e.target === $("reportBg")) closeReport(); };
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("reportBg").hidden) closeReport(); });
+  $("reportSend").onclick = async () => {
+    const text = $("reportText").value.trim();
+    if (!text) { $("reportMsg").textContent = "Écris d'abord ce qui s'est passé, même en une phrase."; $("reportText").focus(); return; }
+    if (!sb || !sbUser) { $("reportMsg").textContent = "Il faut être connecté et avoir du réseau pour envoyer le message. Réessaie dans un moment."; return; }
+    $("reportSend").disabled = true; $("reportMsg").textContent = "Envoi…";
+    try {
+      const { error } = await sb.from("memoria_reports").insert({ user_id: sbUser.id, email: sbUser.email || "", message: text, tech: $("reportTech").checked ? techInfo() : null });
+      if (error) throw error;
+      $("reportText").value = ""; $("reportMsg").textContent = "Merci, c'est envoyé ✓ On regarde ça au plus vite.";
+      setTimeout(closeReport, 2500);
+    } catch (e) {
+      $("reportSend").disabled = false;
+      $("reportMsg").textContent = navigator.onLine === false ? "Pas de réseau : ton message n'est pas parti. Il est gardé dans la case, réessaie quand le réseau revient." : "Le message n'est pas parti. Réessaie dans un instant : ton texte est gardé dans la case.";
+    }
+  };
+  // ---------- Quand quelque chose plante : un message clair au lieu d'un écran figé ----------
+  let errShown = 0;
+  function showErr(msg) {
+    lastErr = String(msg || "erreur inconnue");
+    if (Date.now() - errShown < 20000) return; errShown = Date.now();
+    $("errToast").hidden = false;
+    clearTimeout($("errToast")._t); $("errToast")._t = setTimeout(() => $("errToast").hidden = true, 12000);
+  }
+  window.addEventListener("error", e => { if (e && e.message && !/ResizeObserver|Script error/i.test(e.message)) showErr(e.message + (e.lineno ? " (ligne " + e.lineno + ")" : "")); });
+  window.addEventListener("unhandledrejection", e => { const m = e && e.reason && (e.reason.message || String(e.reason)); if (m && !/fetch|network|abort|Load failed/i.test(m)) showErr(m); });
+  $("errReload").onclick = () => { if (state.dirty) pushNow().finally(() => location.reload()); else location.reload(); };
+  $("errReport").onclick = () => { $("errToast").hidden = true; openReport(); };
+  $("errClose").onclick = () => $("errToast").hidden = true;
   // mise à jour automatique : si le site a changé depuis que ce navigateur l'a gardé en mémoire, on recharge la nouvelle version
-  const BUILD = "b-20261209-2300";
+  const BUILD = "b-20261209-2330";
   // nouvelle version en ligne ? On recharge tout seul : à l'ouverture, quand on revient sur l'appli, et toutes les 15 min
   let lastCheck = 0;
   async function checkUpdate() {
