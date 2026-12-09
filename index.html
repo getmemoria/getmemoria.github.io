@@ -122,6 +122,27 @@ nav.menu .menu-colors { display: flex; align-items: center; justify-content: spa
 .catch { position: relative; }
 .catch-m { position: absolute; right: 10px; top: 8px; width: 62px; }
 .catch-m + span { padding-right: 70px; }
+@keyframes viewIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.anim-in { animation: viewIn .28s cubic-bezier(.2,.8,.2,1); }
+@keyframes toastUp { from { opacity: 0; transform: translate(-50%, 16px) scale(.96); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+.toast.anim-up { animation: toastUp .28s cubic-bezier(.2,.9,.3,1.3); }
+@keyframes pop { 0% { transform: scale(1); } 45% { transform: scale(1.25); } 100% { transform: scale(1); } }
+.btn.pop { animation: pop .32s ease; min-width: 44px; }
+@keyframes leave { to { opacity: 0; transform: translateX(40px) scale(.97); } }
+.task.leaving { animation: leave .26s ease forwards; pointer-events: none; }
+@keyframes hop { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-14px) rotate(-3deg); } 55% { transform: translateY(0); } 70% { transform: translateY(-5px) rotate(2deg); } }
+.m-fete .mascot { animation: hop 1.1s ease .15s 2; }
+@keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035) translateY(-1px); } }
+.m-dodo .mascot { animation: breathe 3.2s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes wave { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-6deg); } 40% { transform: rotate(5deg); } 60% { transform: rotate(-4deg); } 80% { transform: rotate(2deg); } }
+.m-salut .mascot { animation: wave 1.2s ease .3s 1; transform-origin: 50% 95%; }
+@keyframes popIn { from { opacity: 0; transform: scale(.6) translateY(6px); } to { opacity: 1; transform: none; } }
+.mascot-say { animation: popIn .35s cubic-bezier(.2,.9,.3,1.4) .6s both; }
+.confetto { position: fixed; width: 8px; height: 11px; border-radius: 2px; z-index: 80; pointer-events: none; animation: confetti 1s cubic-bezier(.15,.7,.3,1) forwards; }
+@keyframes confetti { 0% { transform: translate(-50%, -50%) rotate(0); opacity: 1; } 100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) + 140px)) rotate(var(--rot)); opacity: 0; } }
+.btn, .side-item, .rb, .pal { transition: transform .12s ease, background-color .15s ease, box-shadow .15s ease; }
+.btn:active, .rb:active, .pal:active { transform: scale(.96); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 .rate { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .rate .rb { border: 1.5px solid var(--line, #dde); background: #fff; border-radius: 999px; padding: 5px 11px; font: inherit; font-size: .85rem; cursor: pointer; color: inherit; }
 .rate .rb[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent, #fff); }
@@ -1211,7 +1232,10 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
     if (gated() && view !== "account" && view !== "install") view = "account";
     $("menuBtn").hidden = gated();
     current.view = view;
+    const prevView = [...document.querySelectorAll("section[id^=view-]")].find(x => !x.hidden);
     ["today", "subjects", "subject", "fiche", "settings", "calendar", "account", "import", "pdfs", "install"].forEach(v => $("view-" + v).hidden = v !== view);
+    const nv = $("view-" + view);
+    if (nv !== prevView) { nv.classList.remove("anim-in"); void nv.offsetWidth; nv.classList.add("anim-in"); }
     const section = view === "fiche" ? current.from : view === "subject" ? "subjects" : view;
     const names = { today: "Aujourd'hui", subjects: "Matières", subject: "Matières", calendar: "Calendrier", settings: "Réglages", account: "Mon compte", import: "Importer", pdfs: "Mes PDF", install: "Installer" };
     ["today", "subjects", "calendar", "settings", "account", "import"].forEach(v => $("tab-" + v).setAttribute("aria-current", v === section ? "page" : "false"));
@@ -1384,12 +1408,28 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
   }
 
 
+
+  // ---------- Animations (courtes, et coupées si l'appareil demande moins de mouvement) ----------
+  const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function confetti(from) {
+    if (reduceMotion()) return;
+    const r = from.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const cols = [getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#3b5bdb", "#ffd43b", "#9fb4ff", "#ff8fab", "#38d9a9"];
+    for (let i = 0; i < 28; i++) {
+      const d = document.createElement("i"); d.className = "confetto";
+      const a = Math.random() * Math.PI * 2, dist = 70 + Math.random() * 110;
+      d.style.cssText = `left:${cx}px;top:${cy}px;background:${cols[i % cols.length]};--dx:${Math.cos(a) * dist}px;--dy:${Math.sin(a) * dist - 60}px;--rot:${Math.random() * 720 - 360}deg;animation-delay:${Math.random() * 60}ms`;
+      if (i % 3 === 0) d.style.borderRadius = "50%";
+      document.body.appendChild(d); setTimeout(() => d.remove(), 1200);
+    }
+  }
   // ---------- Bulle « c'est fait · Annuler » (comme Gmail) ----------
   let toastUndo = null, toastDone = null;
   function notify(msg, undo, onExpire) {
     if (toastDone) { const f = toastDone; toastDone = null; f(); } // la bulle précédente est confirmée
     toastUndo = undo || null; toastDone = onExpire || null;
     $("toastText").textContent = msg; $("toastUndo").hidden = !undo; $("toast").hidden = false; $("errToast").hidden = true;
+    $("toast").classList.remove("anim-up"); void $("toast").offsetWidth; $("toast").classList.add("anim-up");
     clearTimeout($("toast")._t);
     $("toast")._t = setTimeout(() => { $("toast").hidden = true; toastUndo = null; if (toastDone) { const f = toastDone; toastDone = null; f(); } }, undo ? 6000 : 2500);
   }
@@ -1402,7 +1442,7 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
   const MASCOT = { hello: "salut", happy: "fete", rest: "dodo", ok: "pouce", search: "cherche", read: "lecture" };
   function mascot(pose, say) {
     const f = MASCOT[pose] || pose;
-    return `<div class="mascot-wrap">${say ? `<span class="mascot-say">${esc(say)}</span>` : ""}<img class="mascot" src="mascotte/${f}.webp" alt="" width="300" height="310" decoding="async"></div>`;
+    return `<div class="mascot-wrap m-${f}">${say ? `<span class="mascot-say">${esc(say)}</span>` : ""}<img class="mascot" src="mascotte/${f}.webp" alt="" width="300" height="310" decoding="async"></div>`;
   }
   document.querySelectorAll(".mascot-slot").forEach(el => el.innerHTML = mascot(el.dataset.mascot, el.dataset.say));
   // ---------- Facile / Moyen / Dur : le J suivant s'adapte ----------
@@ -1583,7 +1623,14 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
       bShift.className = "btn small"; bShift.textContent = "Décaler";
       const bDone = document.createElement("button");
       bDone.className = "btn small primary"; bDone.textContent = "Fait ✓";
-      bDone.onclick = () => { const imp = r.important; r.done = true; r.doneOn = TODAY; r.important = false; save(); render(); notify(`J${r.j} faite ✓`, () => { undoDone(r, ch); r.important = imp; save(); render(); }); };
+      bDone.onclick = () => {
+        if (bDone.disabled) return; bDone.disabled = true;
+        const imp = r.important, last = current.view === "today" && itemsOn(TODAY).length === 1;
+        bDone.classList.add("pop"); bDone.innerHTML = "✓";
+        if (last) confetti(bDone);
+        setTimeout(() => el.classList.add("leaving"), 160);
+        setTimeout(() => { r.done = true; r.doneOn = TODAY; r.important = false; save(); render(); notify(`J${r.j} faite ✓`, () => { undoDone(r, ch); r.important = imp; save(); render(); }); }, reduceMotion() ? 0 : 430);
+      };
       actions.append(bImp, bShift, bDone);
       el.appendChild(actions);
 
@@ -3399,7 +3446,7 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
   $("errReport").onclick = () => { $("errToast").hidden = true; openReport(); };
   $("errClose").onclick = () => $("errToast").hidden = true;
   // mise à jour automatique : si le site a changé depuis que ce navigateur l'a gardé en mémoire, on recharge la nouvelle version
-  const BUILD = "b-20261210-0200";
+  const BUILD = "b-20261210-0230";
   // nouvelle version en ligne ? On recharge tout seul : à l'ouverture, quand on revient sur l'appli, et toutes les 15 min
   let lastCheck = 0;
   async function checkUpdate() {
