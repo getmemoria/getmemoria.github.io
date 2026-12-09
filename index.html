@@ -101,8 +101,9 @@ nav.menu .menu-colors { display: flex; align-items: center; justify-content: spa
 .modal-bg { position: fixed; inset: 0; background: rgba(20,24,40,.35); display: grid; place-items: center; z-index: 60; padding: 16px; }
 .modal-bg[hidden] { display: none; }
 .modal { width: min(520px, 100%); display: grid; gap: 12px; }
-.toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 70; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center; background: #22263a; color: #fff; padding: 10px 14px; border-radius: 16px; box-shadow: 0 8px 30px rgba(0,0,0,.2); width: max-content; max-width: calc(100% - 24px); font-size: .92rem; }
+.toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 70; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center; background: #22263a; color: #fff; padding: 10px 14px; border-radius: 16px; box-shadow: 0 8px 30px rgba(0,0,0,.2); width: max-content; max-width: calc(100% - 24px); font-size: .92rem; }
 .toast[hidden] { display: none; }
+#toast #toastUndo { background: transparent; color: #9fb4ff; font-weight: 700; padding-left: 4px; padding-right: 4px; }
 .toast .btn { background: rgba(255,255,255,.12); color: #fff; border-color: transparent; }
 .rate { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .rate .rb { border: 1.5px solid var(--line, #dde); background: #fff; border-radius: 999px; padding: 5px 11px; font: inherit; font-size: .85rem; cursor: pointer; color: inherit; }
@@ -1083,6 +1084,7 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
     <span class="small" id="reportMsg" role="status"></span>
   </div>
 </div>
+<div class="toast" id="toast" hidden role="status" aria-live="polite"><span id="toastText"></span><button class="btn small" id="toastUndo" type="button">Annuler</button></div>
 <div class="toast" id="errToast" hidden><span>😕 Oups, quelque chose a coincé. Tes révisions sont gardées.</span><span class="row" style="flex-wrap:nowrap"><button class="btn small" id="errReload" type="button">Recharger</button><button class="btn small ghost" id="errReport" type="button">Signaler</button><button class="btn small ghost" id="errClose" type="button" aria-label="Fermer">✕</button></span></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
 <script>
@@ -1359,8 +1361,26 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
     r.date = newDate;
     if (SHIFT_ALL) ch.reviews.slice(i + 1).forEach(n => { if (!n.done) n.date = addDays(n.date, delta); });
   }
-  function shiftReview(ch, r, newDate) { moveReview(ch, r, newDate); lastSmooth = null; save(); render(); }
+  function shiftReview(ch, r, newDate) {
+    const before = ch.reviews.map(x => x.date);
+    moveReview(ch, r, newDate); lastSmooth = null; save(); render();
+    notify(`J${r.j} décalée au ${pretty(newDate)}`, () => { ch.reviews.forEach((x, i) => x.date = before[i]); save(); render(); });
+  }
 
+
+  // ---------- Bulle « c'est fait · Annuler » (comme Gmail) ----------
+  let toastUndo = null, toastDone = null;
+  function notify(msg, undo, onExpire) {
+    if (toastDone) { const f = toastDone; toastDone = null; f(); } // la bulle précédente est confirmée
+    toastUndo = undo || null; toastDone = onExpire || null;
+    $("toastText").textContent = msg; $("toastUndo").hidden = !undo; $("toast").hidden = false; $("errToast").hidden = true;
+    clearTimeout($("toast")._t);
+    $("toast")._t = setTimeout(() => { $("toast").hidden = true; toastUndo = null; if (toastDone) { const f = toastDone; toastDone = null; f(); } }, undo ? 6000 : 2500);
+  }
+  $("toastUndo").onclick = () => {
+    clearTimeout($("toast")._t); $("toast").hidden = true; toastDone = null;
+    if (toastUndo) { const f = toastUndo; toastUndo = null; f(); }
+  };
   // ---------- Facile / Moyen / Dur : le J suivant s'adapte ----------
   const RATES = { easy: "😌 Facile", ok: "🙂 Moyen", hard: "😰 Dur" };
   function unrate(ch, r) {
@@ -1537,7 +1557,7 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
       bShift.className = "btn small"; bShift.textContent = "Décaler";
       const bDone = document.createElement("button");
       bDone.className = "btn small primary"; bDone.textContent = "Fait ✓";
-      bDone.onclick = () => { r.done = true; r.doneOn = TODAY; r.important = false; save(); render(); };
+      bDone.onclick = () => { const imp = r.important; r.done = true; r.doneOn = TODAY; r.important = false; save(); render(); notify(`J${r.j} faite ✓`, () => { undoDone(r, ch); r.important = imp; save(); render(); }); };
       actions.append(bImp, bShift, bDone);
       el.appendChild(actions);
 
@@ -1548,7 +1568,7 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
         <input type="date" aria-label="Choisir une date" min="${addDays(TODAY, 1)}">
         <span class="small muted">${SHIFT_ALL ? "Les J suivants seront décalés aussi." : ""}</span>
         <span class="skip-row"><span class="small muted">Pas besoin de le faire ?</span> <button class="btn small ghost" data-skip="1" type="button">⏭ Sauter ce J</button></span>`;
-      panel.querySelector("[data-skip]").onclick = () => { r.done = true; r.skipped = true; r.skippedOn = TODAY; r.important = false; delete r.doneOn; lastSmooth = null; save(); render(); };
+      panel.querySelector("[data-skip]").onclick = () => { const imp = r.important; r.done = true; r.skipped = true; r.skippedOn = TODAY; r.important = false; delete r.doneOn; lastSmooth = null; save(); render(); notify(`J${r.j} sautée ⏭`, () => { undoDone(r, ch); r.important = imp; save(); render(); }); };
       panel.querySelectorAll("button[data-d]").forEach(b => b.onclick = () => shiftReview(ch, r, addDays(TODAY, +b.dataset.d)));
       panel.querySelector("input").onchange = e => { if (e.target.value > TODAY) shiftReview(ch, r, e.target.value); };
       bShift.onclick = () => { panel.hidden = !panel.hidden; };
@@ -1813,7 +1833,7 @@ nav.menu .sub-link[aria-current="page"] { background: var(--accent-soft); color:
       d.innerHTML = `<div class="q"></div><button class="x" aria-label="Supprimer la carte">✕</button><div class="a"></div>`;
       d.querySelector(".q").textContent = c.q; d.querySelector(".a").textContent = c.a;
       if (c.ai) { const t = document.createElement("span"); t.className = "pill"; t.style.marginLeft = "6px"; t.textContent = "IA"; d.querySelector(".q").appendChild(t); }
-      d.querySelector(".x").onclick = () => { ch.cards = ch.cards.filter(x => x !== c); save(); renderCards(ch); };
+      d.querySelector(".x").onclick = () => { const i = ch.cards.indexOf(c); ch.cards = ch.cards.filter(x => x !== c); save(); renderCards(ch); notify("Flashcard supprimée", () => { ch.cards.splice(i, 0, c); save(); renderCards(ch); }); };
       list.appendChild(d);
     });
   }
@@ -2252,7 +2272,7 @@ Réponds uniquement avec le texte du podcast.${ficheBit(ch)}`;
       const el = document.createElement("div"); el.className = "ann";
       el.innerHTML = `<div style="min-width:0"><b>${esc(a.title)}</b><span>${a.items.length} questions${a.best != null ? ` · meilleure note : ${a.best}/20` : " · pas encore fait"}</span></div><span class="row" style="flex-wrap:nowrap"><button class="btn primary small" type="button">Faire</button><button class="btn ghost small" type="button" aria-label="Supprimer ce sujet">✕</button></span>`;
       const [go, del] = el.querySelectorAll("button");
-      go.onclick = () => startExam(a); del.onclick = () => { ch.annales = ch.annales.filter(x => x !== a); save(); renderAi(); };
+      go.onclick = () => startExam(a); del.onclick = () => { const i = ch.annales.indexOf(a); ch.annales = ch.annales.filter(x => x !== a); save(); renderAi(); notify("Sujet supprimé", () => { ch.annales.splice(i, 0, a); save(); renderAi(); }); };
       al.appendChild(el);
     });
   }
@@ -2270,7 +2290,7 @@ Réponds uniquement avec le texte du podcast.${ficheBit(ch)}`;
     $("qcmText").value = ""; $("qcmMsg").textContent = `${fresh.length} QCM ajouté${fresh.length > 1 ? "s" : ""} ✓`; qcmAdding = false; renderAi();
   };
   $("qcmMore").onclick = () => { qcmAdding = true; $("qcmMake").hidden = false; $("qcmMsg").textContent = ""; };
-  $("qcmClear").onclick = () => { const ch = curCh(); if (!ch) return; if ($("qcmClear").dataset.sure !== "1") { $("qcmClear").dataset.sure = "1"; $("qcmClear").textContent = "Sûr ? Effacer les QCM"; setTimeout(() => { $("qcmClear").dataset.sure = ""; $("qcmClear").textContent = "Effacer"; }, 3000); return; } ch.qcm = []; delete ch.qcmBest; delete ch.qcmRuns; $("qcmClear").dataset.sure = ""; $("qcmClear").textContent = "Effacer"; save(); renderAi(); };
+  $("qcmClear").onclick = () => { const ch = curCh(); if (!ch) return; if ($("qcmClear").dataset.sure !== "1") { $("qcmClear").dataset.sure = "1"; $("qcmClear").textContent = "Sûr ? Effacer les QCM"; setTimeout(() => { $("qcmClear").dataset.sure = ""; $("qcmClear").textContent = "Effacer"; }, 3000); return; } const old = { qcm: ch.qcm, qcmBest: ch.qcmBest, qcmRuns: ch.qcmRuns }; ch.qcm = []; delete ch.qcmBest; delete ch.qcmRuns; $("qcmClear").dataset.sure = ""; $("qcmClear").textContent = "Effacer"; save(); renderAi(); notify("QCM effacés", () => { Object.assign(ch, old); save(); renderAi(); }); };
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const L = i => String.fromCharCode(65 + i);
   function qBlock(item, idx, total, picked, reveal, onToggle) {
@@ -2415,7 +2435,7 @@ Réponds uniquement avec le texte du podcast.${ficheBit(ch)}`;
       el.innerHTML = `<div class="cd">${n === 0 ? "Jour J" : "J-" + n}<small>${n === 0 ? "courage !" : n === 1 ? "demain" : "jours"}</small></div>
         <div style="min-width:0"><b>${esc(examLabel(ex))}</b><span>${pretty(ex.date)} · ${todo} révision${todo > 1 ? "s" : ""} d'ici là${late ? ` · <span style="color:var(--late)">${late} en retard</span>` : ""}</span></div>
         <button class="x" type="button" aria-label="Supprimer ce partiel">✕</button>`;
-      el.querySelector(".x").onclick = () => { state.exams = state.exams.filter(x => x.id !== ex.id); save(); render(); };
+      el.querySelector(".x").onclick = () => { state.exams = state.exams.filter(x => x.id !== ex.id); save(); render(); notify("Partiel retiré", () => { state.exams.push(ex); save(); render(); }); };
       list.appendChild(el);
     });
     $("examAddBtn").hidden = !$("examForm").hidden;
@@ -2583,7 +2603,7 @@ Réponds uniquement avec le texte du podcast.${ficheBit(ch)}`;
       chip.innerHTML = `J${j}<button type="button" aria-label="Retirer J${j}">✕</button>`;
       chip.querySelector("button").onclick = () => {
         if (myJs().length <= 1) return;
-        state.jList = myJs().filter(x => x !== j); save(); render();
+        const prevJ = myJs().slice(); state.jList = myJs().filter(x => x !== j); save(); render(); notify(`J${j} retiré de tes J`, () => { state.jList = prevJ; save(); render(); });
       };
       c.appendChild(chip);
     });
@@ -2690,10 +2710,11 @@ Réponds uniquement avec le texte du podcast.${ficheBit(ch)}`;
   $("deleteChapter").onclick = () => $("confirmDelete").hidden = false;
   $("cancelDelete").onclick = () => $("confirmDelete").hidden = true;
   $("okDelete").onclick = () => {
-    const gone = state.chapters.find(c => c.id === current.chapterId);
-    if (gone && gone.pdf) pdfDelete(gone.pdf);
+    const gone = state.chapters.find(c => c.id === current.chapterId), idx = state.chapters.indexOf(gone);
     state.chapters = state.chapters.filter(c => c.id !== current.chapterId); save();
+    $("confirmDelete").hidden = true;
     show(current.from === "today" ? "today" : "subject");
+    if (gone) notify(`« ${gone.title} » supprimé`, () => { state.chapters.splice(Math.max(0, idx), 0, gone); save(); render(); }, () => { if (gone.pdf) pdfDelete(gone.pdf); }); // le PDF n'est effacé qu'une fois la bulle partie
   };
   $("addJForm").onsubmit = e => {
     e.preventDefault();
@@ -3348,7 +3369,7 @@ UE2 ; Histoire ; La Révolution française ; 18/09/2026
   $("errReport").onclick = () => { $("errToast").hidden = true; openReport(); };
   $("errClose").onclick = () => $("errToast").hidden = true;
   // mise à jour automatique : si le site a changé depuis que ce navigateur l'a gardé en mémoire, on recharge la nouvelle version
-  const BUILD = "b-20261209-2330";
+  const BUILD = "b-20261210-0000";
   // nouvelle version en ligne ? On recharge tout seul : à l'ouverture, quand on revient sur l'appli, et toutes les 15 min
   let lastCheck = 0;
   async function checkUpdate() {
